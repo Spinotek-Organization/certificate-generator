@@ -7,6 +7,7 @@
     @if ($logoDataUri = \Spinotek\CertificateGenerator\CertificateServiceProvider::logoDataUri())
         <link rel="icon" type="image/png" href="{{ $logoDataUri }}">
     @endif
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>@include('spinotek-certificates::editor.style')</style>
 </head>
 <body>
@@ -28,19 +29,40 @@
         <header class="sc-head">
             <div class="sc-head-inner">
                 <div class="sc-title">
-                    @include('spinotek-certificates::partials.brand-logo')
-                    <span class="sc-brand">Certificate Generator</span>
-                    <h1>{{ $design->name }}</h1>
+                    <a href="{{ $backUrl }}" class="sc-title-brand-link">
+                        @include('spinotek-certificates::partials.brand-logo')
+                        <span class="sc-brand">Certificate Generator</span>
+                    </a>
+                    <h1 title="{{ $design->name }}">{{ $design->name }}</h1>
                 </div>
                 <nav class="sc-topnav" aria-label="Menu editor">
-                    <a href="{{ $backUrl }}">Template</a>
-                    <span class="sc-topnav-active" aria-current="page">Editor</span>
-                    <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank">Verifikasi ↗</a>
+                    <a href="{{ $backUrl }}">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Template</span>
+                    </a>
+                    <span class="sc-topnav-active" aria-current="page">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                        <span>Editor</span>
+                    </span>
+                    <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank" rel="noopener">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Verifikasi</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:.7rem;opacity:.75;"></i>
+                    </a>
                 </nav>
                 <div class="sc-actions">
-                    <a href="{{ $backUrl }}" class="sc-head-link">Daftar Template</a>
-                    <button type="button" data-action="preview">Pratinjau PDF</button>
-                    <button type="button" data-action="save" class="sc-primary">Simpan desain</button>
+                    <a href="{{ $backUrl }}" class="sc-head-link">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Template</span>
+                    </a>
+                    <button type="button" data-action="preview">
+                        <i class="fa-regular fa-file-pdf"></i>
+                        <span>Pratinjau PDF</span>
+                    </button>
+                    <button type="button" data-action="save" class="sc-primary">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Simpan desain</span>
+                    </button>
                 </div>
             </div>
         </header>
@@ -49,10 +71,12 @@
             <aside class="sc-left-sidebar" aria-label="Navigasi template">
                 <div class="sc-side-group">
                     <div class="sc-side-label">Navigasi</div>
-                    <a href="{{ $backUrl }}" class="sc-side-link">← Semua Template</a>
-                    <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank" class="sc-side-link">
-                        <span>Halaman Verifikasi</span>
-                        <span aria-hidden="true">↗</span>
+                    <a href="{{ $backUrl }}" class="sc-side-link">
+                        <span class="sc-side-link-label"><i class="fa-solid fa-arrow-left"></i><span>Semua Template</span></span>
+                    </a>
+                    <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank" rel="noopener" class="sc-side-link">
+                        <span class="sc-side-link-label"><i class="fa-solid fa-qrcode"></i><span>Halaman Verifikasi</span></span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:.7rem;opacity:.7;"></i>
                     </a>
                 </div>
 
@@ -80,21 +104,15 @@
                     </div>
                     <div class="sc-checklist-items">
                         <div class="sc-cl-row" data-check-qr>
-                            <span class="sc-cl-icon" aria-hidden="true">
-                                <svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
-                            </span>
+                            <span class="sc-cl-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
                             <span>QR verifikasi aktif</span>
                         </div>
                         <div class="sc-cl-row" data-check-elements>
-                            <span class="sc-cl-icon" aria-hidden="true">
-                                <svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
-                            </span>
+                            <span class="sc-cl-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
                             <span>{{ count($layout['elements'] ?? []) }} elemen terpasang</span>
                         </div>
                         <div class="sc-cl-row" data-check-saved>
-                            <span class="sc-cl-icon is-saved" aria-hidden="true">
-                                <svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
-                            </span>
+                            <span class="sc-cl-icon is-saved" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
                             <span>Tersimpan</span>
                         </div>
                     </div>
@@ -104,15 +122,15 @@
             <section class="sc-canvas-panel" aria-label="Kanvas desain">
                 <div class="sc-sheet-info">
                     <div class="sc-sheet-title">
-                        <h2>Kanvas sertifikat</h2>
-                        <span data-page-size>{{ $layout['page']['width'] }} × {{ $layout['page']['height'] }} mm</span>
+                        <h2><i class="fa-regular fa-object-group" style="color:#2563eb;margin-right:.3rem;"></i>Kanvas sertifikat</h2>
+                        <span class="sc-size-pill" data-page-size>{{ $layout['page']['width'] }} × {{ $layout['page']['height'] }} mm</span>
                     </div>
                     <div class="sc-sheet-meta">
                         <p role="status" aria-live="polite" class="sc-status" hidden></p>
                         <button type="button" data-open-appearance aria-controls="sc-theme" class="sc-palette-tag">
                             <span class="sc-palette-dot" aria-hidden="true"></span>
                             <span data-active-palette></span>
-                            <span aria-hidden="true" class="sc-chevron"></span>
+                            <i class="fa-solid fa-chevron-down" style="font-size:.66rem;opacity:.7;"></i>
                         </button>
                     </div>
                 </div>
@@ -123,28 +141,34 @@
                         <div class="sc-nodes"></div>
                     </div>
                 </div>
-                <p class="sc-canvas-tip">Geser elemen untuk memindahkan, tarik titik sudut/tepi untuk mengubah ukuran, atau gunakan tombol panah.</p>
+                <p class="sc-canvas-tip"><i class="fa-regular fa-lightbulb" style="margin-right:.25rem;color:#2563eb;"></i>Geser elemen untuk memindahkan, tarik titik sudut/tepi untuk mengubah ukuran, atau gunakan tombol panah keyboard.</p>
             </section>
 
             <aside class="sc-inspector" aria-label="Pengaturan sertifikat">
                 <div class="sc-tabs sc-tabs-3" role="tablist" aria-label="Pengaturan">
-                    <button type="button" id="sc-elements-tab" role="tab" aria-selected="true" aria-controls="sc-elements">Elemen</button>
-                    <button type="button" id="sc-design-tab" role="tab" aria-selected="false" aria-controls="sc-theme" tabindex="-1">Desain</button>
-                    <button type="button" id="sc-settings-tab" role="tab" aria-selected="false" aria-controls="sc-settings" tabindex="-1">Pengaturan</button>
+                    <button type="button" id="sc-elements-tab" role="tab" aria-selected="true" aria-controls="sc-elements">
+                        <i class="fa-solid fa-cubes"></i> <span>Elemen</span>
+                    </button>
+                    <button type="button" id="sc-design-tab" role="tab" aria-selected="false" aria-controls="sc-theme" tabindex="-1">
+                        <i class="fa-solid fa-palette"></i> <span>Desain</span>
+                    </button>
+                    <button type="button" id="sc-settings-tab" role="tab" aria-selected="false" aria-controls="sc-settings" tabindex="-1">
+                        <i class="fa-solid fa-sliders"></i> <span>Pengaturan</span>
+                    </button>
                 </div>
 
                 <section id="sc-elements" class="sc-properties" role="tabpanel" aria-labelledby="sc-elements-tab">
                     <label>Pilih elemen<select data-selection></select></label>
                     <div class="sc-add">
                         <label>Elemen baru<select data-add-type></select></label>
-                        <button type="button" data-action="add">Tambah</button>
+                        <button type="button" data-action="add"><i class="fa-solid fa-plus"></i> Tambah</button>
                     </div>
                     <h2 class="sc-group-heading">Properti elemen</h2>
                     <label data-fixed>Isi teks<textarea data-key="text" maxlength="2000" rows="2"></textarea></label>
                     <label data-variable>Sumber data<select data-key="field"></select></label>
                     <div class="sc-image-controls" data-image-only hidden>
                         <label>Nama elemen<input type="text" data-key="label" maxlength="80"></label>
-                        <button type="button" data-action="replace-image">Ganti gambar</button>
+                        <button type="button" data-action="replace-image"><i class="fa-regular fa-image"></i> Ganti gambar</button>
                     </div>
                     <input type="file" accept="image/jpeg,image/png" data-upload-image hidden>
                     <div class="sc-pair">
@@ -166,8 +190,8 @@
                         </div>
                     </div>
                     <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:space-between;">
-                        <button type="button" data-action="delete" class="sc-delete">Hapus elemen</button>
-                        <button type="button" data-action="clear-elements" class="sc-delete" title="Hapus semua teks/gambar dan sisakan QR Code">Bersihkan (Sisakan QR)</button>
+                        <button type="button" data-action="delete" class="sc-delete"><i class="fa-regular fa-trash-can"></i> Hapus elemen</button>
+                        <button type="button" data-action="clear-elements" class="sc-delete" title="Hapus semua teks/gambar dan sisakan QR Code"><i class="fa-solid fa-broom"></i> Bersihkan</button>
                     </div>
                 </section>
 
@@ -185,7 +209,7 @@
                             </div>
                         @endif
                         <label class="sc-upload-field">Upload Latar JPG / PNG <small>(maks. 5 MB, kualitas asli)</small><input type="file" accept="image/jpeg,image/png" data-upload-file></label>
-                        <button type="button" data-action="clear-bg" hidden>Hapus gambar dasar</button>
+                        <button type="button" data-action="clear-bg" hidden><i class="fa-regular fa-trash-can"></i> Hapus gambar dasar</button>
                         <label>Orientasi / Ukuran Kanvas
                             <select data-orientation>
                                 <option value="landscape">A4 Landscape (297 × 210 mm)</option>
@@ -260,7 +284,7 @@
                         <label>Key variabel <small>(huruf kecil &amp; garis bawah)</small><input type="text" data-cv-key placeholder="mis. predicate"></label>
                         <label>Label tampilan<input type="text" data-cv-label placeholder="mis. Predikat Kelulusan"></label>
                         <label>Contoh teks pratinjau<input type="text" data-cv-sample placeholder="mis. Sangat Baik"></label>
-                        <button type="button" data-action="add-custom-var">+ Tambah Variabel</button>
+                        <button type="button" data-action="add-custom-var"><i class="fa-solid fa-plus"></i> Tambah Variabel</button>
                     </div>
                     <div class="sc-custom-var-list" data-custom-var-list></div>
                 </section>
@@ -269,7 +293,11 @@
     </fieldset>
 
     <dialog class="sc-preview" aria-labelledby="sc-preview-title">
-        <div><h2 id="sc-preview-title">Pratinjau PDF</h2><a data-preview-link target="_blank" rel="noopener">Buka PDF</a><button type="button" data-close>Tutup</button></div>
+        <div>
+            <h2 id="sc-preview-title"><i class="fa-regular fa-file-pdf" style="color:#dc2626;margin-right:.35rem;"></i>Pratinjau PDF</h2>
+            <a data-preview-link target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka PDF</a>
+            <button type="button" data-close>Tutup</button>
+        </div>
         <iframe title="Pratinjau PDF sertifikat"></iframe>
     </dialog>
     <script>@include('spinotek-certificates::editor.script')</script>
@@ -295,14 +323,14 @@
                 if (text.includes('Perubahan belum disimpan')) {
                     icon?.classList.remove('is-saved');
                     icon?.classList.add('is-dirty');
-                    if (icon) icon.innerHTML = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="currentColor" stroke="none"/></svg>';
+                    if (icon) icon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
                     if (label) label.textContent = 'Belum disimpan';
                     if (ratioEl) { ratioEl.textContent = '2/3'; ratioEl.classList.add('is-dirty'); }
                     barEl?.classList.add('is-dirty');
                 } else if (text.includes('tersimpan')) {
                     icon?.classList.remove('is-dirty');
                     icon?.classList.add('is-saved');
-                    if (icon) icon.innerHTML = '<svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';
+                    if (icon) icon.innerHTML = '<i class="fa-solid fa-check"></i>';
                     if (label) label.textContent = 'Tersimpan';
                     if (ratioEl) { ratioEl.textContent = '3/3'; ratioEl.classList.remove('is-dirty'); }
                     barEl?.classList.remove('is-dirty');

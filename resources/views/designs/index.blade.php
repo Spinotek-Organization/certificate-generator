@@ -7,12 +7,13 @@
     @if ($logoDataUri = \Spinotek\CertificateGenerator\CertificateServiceProvider::logoDataUri())
         <link rel="icon" type="image/png" href="{{ $logoDataUri }}">
     @endif
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
         :root {
             --cg-primary: #2563eb;
             --cg-primary-hover: #1d4ed8;
             --cg-primary-soft: #eff6ff;
-            --cg-bg: #f4f6fb;
+            --cg-bg: #f1f5f9;
             --cg-surface: #ffffff;
             --cg-border: #e2e8f0;
             --cg-text: #0f172a;
@@ -35,7 +36,7 @@
             top: 0;
             z-index: 20;
             height: 3.75rem;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--cg-border);
             padding: 0 1.5rem;
@@ -49,8 +50,11 @@
         .sc-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .sc-brand { font-weight: 700; font-size: 1.05rem; color: var(--cg-text); letter-spacing: -0.02em; white-space: nowrap; }
 
-        .sc-topnav { display: flex; align-items: center; gap: 0.35rem; background: #f1f5f9; padding: 0.28rem; border-radius: 0.65rem; }
+        .sc-topnav { display: flex; align-items: center; gap: 0.3rem; background: #f1f5f9; padding: 0.28rem; border-radius: 0.65rem; }
         .sc-topnav a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
             padding: 0.42rem 0.95rem;
             border-radius: 0.45rem;
             font-size: 0.875rem;
@@ -85,17 +89,17 @@
         .sc-side-group { display: grid; gap: 0.25rem; }
         .sc-side-label {
             padding: 0 0.7rem 0.35rem;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
             color: #94a3b8;
         }
         .sc-side-link {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.5rem;
+            gap: 0.55rem;
             width: 100%;
             border: 0;
             background: transparent;
@@ -110,8 +114,11 @@
             cursor: pointer;
             transition: background-color 140ms ease, color 140ms ease;
         }
+        .sc-side-link-label { display: inline-flex; align-items: center; gap: 0.55rem; min-width: 0; }
+        .sc-side-link-label i { width: 1rem; text-align: center; opacity: 0.82; }
         .sc-side-link:hover { background: #f1f5f9; color: var(--cg-text); }
-        .sc-side-link.is-active { background: var(--cg-primary); color: #ffffff; font-weight: 600; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
+        .sc-side-link.is-active { background: var(--cg-primary); color: #ffffff; font-weight: 600; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25); }
+        .sc-side-link.is-active .sc-side-link-label i { opacity: 1; }
         .sc-side-count {
             font-size: 0.75rem;
             font-weight: 650;
@@ -134,45 +141,70 @@
             margin: 0 auto;
         }
 
-        /* Hero Banner */
+        /* Vibrant Hero Banner */
         .sc-hero {
-            background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 55%, #ffffff 100%);
-            border: 1px solid #dbeafe;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 54%, #4f46e5 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 1rem;
-            padding: 1.65rem 1.85rem;
+            padding: 1.85rem 2rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1.25rem;
+            gap: 1.35rem;
             flex-wrap: wrap;
-            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.05);
+            color: #ffffff;
+            box-shadow: 0 14px 30px rgba(30, 58, 138, 0.16);
         }
+        .sc-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+        }
+        .sc-hero::after {
+            content: "";
+            position: absolute;
+            width: 18rem;
+            height: 18rem;
+            right: -4rem;
+            top: -7rem;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .sc-hero > * { position: relative; z-index: 1; }
         .sc-hero-badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.45rem;
             font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--cg-primary);
-            background: #ffffff;
-            border: 1px solid #bfdbfe;
-            padding: 0.24rem 0.7rem;
+            font-weight: 650;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 0.28rem 0.78rem;
             border-radius: 999px;
-            margin-bottom: 0.55rem;
+            margin-bottom: 0.65rem;
         }
         .sc-hero h1 {
             margin: 0;
-            font-size: 1.6rem;
+            font-size: 1.65rem;
             font-weight: 750;
-            color: var(--cg-text);
+            color: #ffffff;
             letter-spacing: -0.025em;
             line-height: 1.2;
         }
         .sc-hero-sub {
-            margin: 0.35rem 0 0;
+            margin: 0.4rem 0 0;
             font-size: 0.94rem;
-            color: #475569;
-            max-width: 38rem;
+            color: rgba(255, 255, 255, 0.88);
+            max-width: 39rem;
         }
         .sc-hero-actions {
             display: flex;
@@ -180,17 +212,38 @@
             gap: 0.75rem;
             flex-wrap: wrap;
         }
-        .sc-search {
+        .sc-search-wrap {
+            position: relative;
             width: min(100%, 18.5rem);
-            padding: 0.62rem 0.95rem;
-            border: 1px solid #cbd5e1;
+        }
+        .sc-search-wrap i {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 0.86rem;
+            pointer-events: none;
+        }
+        .sc-search {
+            width: 100%;
+            padding: 0.64rem 0.95rem 0.64rem 2.35rem;
+            border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 0.6rem;
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.96);
             color: var(--cg-text);
             font: inherit;
             font-size: 0.9rem;
         }
-        .sc-search:focus { outline: none; border-color: var(--cg-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+        .sc-search:focus { outline: none; background: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28); }
+        .sc-btn-hero {
+            background: #ffffff;
+            border-color: #ffffff;
+            color: #1d4ed8;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+        }
+        .sc-btn-hero:hover { background: #eff6ff; border-color: #eff6ff; color: #1e40af; }
 
         /* KPI Summary Strip */
         .sc-stats {
@@ -209,13 +262,13 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
         }
         .sc-stat-icon {
-            width: 2.85rem;
-            height: 2.85rem;
-            border-radius: 0.75rem;
+            width: 2.9rem;
+            height: 2.9rem;
+            border-radius: 0.78rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             flex-shrink: 0;
         }
         .sc-stat-icon.blue { background: #eff6ff; color: #2563eb; }
@@ -234,8 +287,8 @@
             gap: 1rem;
             flex-wrap: wrap;
         }
-        .sc-section-title { margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--cg-text); }
-        .sc-section-count { font-size: 0.85rem; color: var(--cg-muted); font-weight: 500; }
+        .sc-section-title { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--cg-text); }
+        .sc-section-count { font-size: 0.85rem; color: var(--cg-muted); font-weight: 550; }
 
         /* Template Cards Grid */
         .sc-grid {
@@ -264,7 +317,9 @@
 
         /* Miniature Certificate Thumbnail Preview */
         .sc-preview-stage {
-            background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+            background-color: #eef2f7;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 14px 14px;
             border-bottom: 1px solid var(--cg-border);
             padding: 1.15rem;
             display: flex;
@@ -281,7 +336,7 @@
             height: 100%;
             width: auto;
             border-radius: 0.35rem;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08);
             overflow: hidden;
             transition: transform 180ms ease;
             display: flex;
@@ -345,12 +400,11 @@
             width: 1.45rem;
             height: 1.45rem;
             border-radius: 0.2rem;
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             border: 1px solid rgba(15, 23, 42, 0.18);
             display: grid;
             place-items: center;
-            font-size: 0.48rem;
-            font-weight: 700;
+            font-size: 0.65rem;
             color: #334155;
         }
 
@@ -363,6 +417,9 @@
         }
         .sc-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
         .sc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
             font-size: 0.76rem;
             font-weight: 650;
             padding: 0.2rem 0.62rem;
@@ -407,7 +464,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.4rem;
+            gap: 0.42rem;
             border: 1px solid #cbd5e1;
             border-radius: 0.55rem;
             background: #ffffff;
@@ -418,20 +475,21 @@
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+            transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
         }
-        .sc-btn:hover { background: #f8fafc; border-color: #94a3b8; color: var(--cg-text); }
+        .sc-btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; color: var(--cg-text); }
+        .sc-btn:disabled { cursor: wait; opacity: 0.72; }
         .sc-btn-primary {
             background: var(--cg-primary);
             border-color: var(--cg-primary);
             color: #ffffff;
             box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
         }
-        .sc-btn-primary:hover { background: var(--cg-primary-hover); border-color: var(--cg-primary-hover); color: #ffffff; }
+        .sc-btn-primary:hover:not(:disabled) { background: var(--cg-primary-hover); border-color: var(--cg-primary-hover); color: #ffffff; }
         .sc-btn-danger { color: #dc2626; border-color: #fecaca; }
-        .sc-btn-danger:hover { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
+        .sc-btn-danger:hover:not(:disabled) { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
 
-        /* Modal Dialog for Creating Template */
+        /* Modal Dialog */
         dialog.sc-modal {
             border: 1px solid var(--cg-border);
             border-radius: 1rem;
@@ -442,7 +500,7 @@
             color: var(--cg-text);
         }
         dialog.sc-modal::backdrop {
-            background: rgba(15, 23, 42, 0.48);
+            background: rgba(15, 23, 42, 0.5);
             backdrop-filter: blur(3px);
         }
         .sc-modal-head {
@@ -453,7 +511,7 @@
             justify-content: space-between;
             gap: 1rem;
         }
-        .sc-modal-head h2 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+        .sc-modal-head h2 { margin: 0; font-size: 1.12rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
         .sc-modal-close {
             border: 0;
             background: #f1f5f9;
@@ -461,8 +519,11 @@
             width: 2rem;
             height: 2rem;
             border-radius: 0.5rem;
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         .sc-modal-close:hover { background: #e2e8f0; color: #0f172a; }
         .sc-modal-body { padding: 1.35rem 1.4rem; display: grid; gap: 1rem; }
@@ -515,14 +576,27 @@
         <span class="sc-brand">Certificate Generator</span>
     </a>
     <nav class="sc-topnav" aria-label="Menu utama">
-        <a href="{{ route('spinotek.design.index') }}" aria-current="page">Template</a>
+        <a href="{{ route('spinotek.design.index') }}" aria-current="page">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Template</span>
+        </a>
         @if ($firstDesign = $designs->first())
-            <a href="{{ route('spinotek.design.edit', $firstDesign) }}">Editor</a>
+            <a href="{{ route('spinotek.design.edit', $firstDesign) }}">
+                <i class="fa-solid fa-pen-ruler"></i>
+                <span>Editor</span>
+            </a>
         @endif
-        <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank">Verifikasi ↗</a>
+        <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank" rel="noopener">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Verifikasi</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:.72rem;opacity:.75;"></i>
+        </a>
     </nav>
     <div class="sc-top-actions">
-        <a href="{{ $backUrl }}" class="sc-btn">← Kembali ke Aplikasi</a>
+        <a href="{{ $backUrl }}" class="sc-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Kembali ke Aplikasi</span>
+        </a>
     </div>
 </header>
 
@@ -531,15 +605,15 @@
         <div class="sc-side-group">
             <div class="sc-side-label">Menu</div>
             <button type="button" class="sc-side-link is-active" data-filter-cat="all">
-                <span>Semua Template</span>
+                <span class="sc-side-link-label"><i class="fa-solid fa-border-all"></i><span>Semua Template</span></span>
                 <span class="sc-side-count">{{ $designs->count() }}</span>
             </button>
             <button type="button" class="sc-side-link" data-open-create>
-                <span>+ Buat Template Baru</span>
+                <span class="sc-side-link-label"><i class="fa-solid fa-plus-circle"></i><span>Buat Template Baru</span></span>
             </button>
-            <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank" class="sc-side-link">
-                <span>Halaman Verifikasi</span>
-                <span aria-hidden="true">↗</span>
+            <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank" rel="noopener" class="sc-side-link">
+                <span class="sc-side-link-label"><i class="fa-solid fa-qrcode"></i><span>Halaman Verifikasi</span></span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:.75rem;opacity:.7;"></i>
             </a>
         </div>
 
@@ -550,7 +624,7 @@
                     $catCount = $designs->filter(fn ($d) => ($d->category ?? 'general') === $key)->count();
                 @endphp
                 <button type="button" class="sc-side-link" data-filter-cat="{{ $key }}">
-                    <span>{{ $label }}</span>
+                    <span class="sc-side-link-label"><i class="fa-regular fa-folder"></i><span>{{ $label }}</span></span>
                     <span class="sc-side-count">{{ $catCount }}</span>
                 </button>
             @endforeach
@@ -560,7 +634,10 @@
             <div class="sc-side-label">Akses Cepat Editor</div>
             @foreach ($designs->take(8) as $quickDesign)
                 <a href="{{ route('spinotek.design.edit', $quickDesign) }}" class="sc-side-link" title="{{ $quickDesign->name }}">
-                    <span class="sc-side-item-text">{{ $quickDesign->name }}</span>
+                    <span class="sc-side-link-label" style="overflow:hidden;">
+                        <i class="fa-solid fa-certificate" style="font-size:.82rem;"></i>
+                        <span class="sc-side-item-text">{{ $quickDesign->name }}</span>
+                    </span>
                 </a>
             @endforeach
         </div>
@@ -569,23 +646,32 @@
     <main class="sc-main">
         <section class="sc-hero">
             <div>
-                <div class="sc-hero-badge">✦ Studio Desain &amp; Penomoran Sertifikat</div>
+                <div class="sc-hero-badge">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Studio Desain &amp; Penomoran Sertifikat</span>
+                </div>
                 <h1>Certificate Creator</h1>
                 <p class="sc-hero-sub">Kelola template sertifikat per kategori program, atur gambar latar &amp; tata letak visual, serta pantau statistik penerbitan sertifikat.</p>
             </div>
             <div class="sc-hero-actions">
-                <input type="search" class="sc-search" data-template-search placeholder="Cari nama template atau slug..." aria-label="Cari template">
-                <button type="button" class="sc-btn sc-btn-primary" data-open-create>+ Buat Template Baru</button>
+                <div class="sc-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" class="sc-search" data-template-search placeholder="Cari nama template atau slug..." aria-label="Cari template">
+                </div>
+                <button type="button" class="sc-btn sc-btn-hero" data-open-create>
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Buat Template Baru</span>
+                </button>
             </div>
         </section>
 
         @if (session('error'))
-            <div class="sc-alert">{{ session('error') }}</div>
+            <div class="sc-alert"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ session('error') }}</div>
         @endif
 
         <section class="sc-stats" aria-label="Ringkasan Sertifikat">
             <div class="sc-card sc-stat-card">
-                <span class="sc-stat-icon blue" aria-hidden="true">🗂</span>
+                <span class="sc-stat-icon blue" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
                 <div>
                     <div class="sc-stat-label">Total Template</div>
                     <div class="sc-stat-value">{{ number_format($stats['total_templates']) }}</div>
@@ -593,7 +679,7 @@
                 </div>
             </div>
             <div class="sc-card sc-stat-card">
-                <span class="sc-stat-icon green" aria-hidden="true">🎓</span>
+                <span class="sc-stat-icon green" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
                 <div>
                     <div class="sc-stat-label">Sertifikat Diterbitkan</div>
                     <div class="sc-stat-value">{{ number_format($stats['total_certificates']) }}</div>
@@ -601,13 +687,15 @@
                 </div>
             </div>
             <div class="sc-card sc-stat-card">
-                <span class="sc-stat-icon amber" aria-hidden="true">★</span>
+                <span class="sc-stat-icon amber" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
                 <div style="min-width: 0;">
                     <div class="sc-stat-label">Template Default Utama</div>
                     <div class="sc-stat-value sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $stats['default_design']?->name ?? '-' }}</div>
                     @if ($stats['default_design'])
                         <div class="sc-stat-hint">
-                            <a href="{{ route('spinotek.design.edit', $stats['default_design']) }}" style="color:#2563eb;text-decoration:none;font-weight:600;">Buka di Editor →</a>
+                            <a href="{{ route('spinotek.design.edit', $stats['default_design']) }}" style="color:#2563eb;text-decoration:none;font-weight:600;">
+                                Buka di Editor <i class="fa-solid fa-arrow-right" style="font-size:.72rem;"></i>
+                            </a>
                         </div>
                     @endif
                 </div>
@@ -650,7 +738,7 @@
                                     <div class="sc-mini-line sm" style="background: {{ $theme['text'] }};"></div>
                                 </div>
                             @endif
-                            <div class="sc-mini-qr">QR</div>
+                            <div class="sc-mini-qr"><i class="fa-solid fa-qrcode"></i></div>
                         </div>
                     </a>
 
@@ -658,7 +746,7 @@
                         <div class="sc-badges">
                             <span class="sc-badge">{{ $design->categoryLabel() }}</span>
                             @if ($design->is_default)
-                                <span class="sc-badge sc-badge-default">✓ Default</span>
+                                <span class="sc-badge sc-badge-default"><i class="fa-solid fa-check"></i> Default</span>
                             @endif
                             <span class="sc-badge sc-badge-count">{{ number_format($design->certificates_count ?? 0) }} terbit</span>
                         </div>
@@ -670,22 +758,34 @@
                     </div>
 
                     <div class="sc-tpl-actions">
-                        <a href="{{ route('spinotek.design.edit', $design) }}" class="sc-btn sc-btn-primary" style="flex:1;">Buka Editor</a>
-                        <form method="POST" action="{{ route('spinotek.design.duplicate', $design) }}">
+                        <a href="{{ route('spinotek.design.edit', $design) }}" class="sc-btn sc-btn-primary" style="flex:1;">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Buka Editor</span>
+                        </a>
+                        <form method="POST" action="{{ route('spinotek.design.duplicate', $design) }}" data-loading-form data-loading-text="Menduplikasi...">
                             @csrf
-                            <button type="submit" class="sc-btn">Duplikat</button>
+                            <button type="submit" class="sc-btn">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Duplikat</span>
+                            </button>
                         </form>
                         @unless ($design->is_default)
-                            <form method="POST" action="{{ route('spinotek.design.default', $design) }}">
+                            <form method="POST" action="{{ route('spinotek.design.default', $design) }}" data-loading-form data-loading-text="Menyimpan...">
                                 @csrf
-                                <button type="submit" class="sc-btn">Set Default</button>
+                                <button type="submit" class="sc-btn">
+                                    <i class="fa-regular fa-star"></i>
+                                    <span>Set Default</span>
+                                </button>
                             </form>
                         @endunless
                         @if ($designs->count() > 1)
-                            <form method="POST" action="{{ route('spinotek.design.destroy', $design) }}" onsubmit="return confirm('Hapus template ini?')">
+                            <form method="POST" action="{{ route('spinotek.design.destroy', $design) }}" data-loading-form data-confirm="Hapus template ini?" data-loading-text="Menghapus...">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="sc-btn sc-btn-danger">Hapus</button>
+                                <button type="submit" class="sc-btn sc-btn-danger">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                    <span>Hapus</span>
+                                </button>
                             </form>
                         @endif
                     </div>
@@ -694,17 +794,18 @@
         </section>
 
         <div class="sc-card sc-empty" data-empty-filter hidden>
+            <i class="fa-regular fa-folder-open" style="font-size:1.75rem;margin-bottom:.5rem;display:block;"></i>
             Tidak ada template yang cocok dengan filter atau pencarian Anda.
         </div>
     </main>
 </div>
 
 <dialog id="create-template-modal" class="sc-modal" aria-labelledby="create-modal-title">
-    <form method="POST" action="{{ route('spinotek.design.store') }}">
+    <form method="POST" action="{{ route('spinotek.design.store') }}" data-loading-form data-loading-text="Membuat Template...">
         @csrf
         <div class="sc-modal-head">
-            <h2 id="create-modal-title">Buat Template Sertifikat Baru</h2>
-            <button type="button" class="sc-modal-close" data-close-create aria-label="Tutup">&times;</button>
+            <h2 id="create-modal-title"><i class="fa-solid fa-plus-circle" style="color:#2563eb;"></i> Buat Template Sertifikat Baru</h2>
+            <button type="button" class="sc-modal-close" data-close-create aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="sc-modal-body">
             <label class="sc-field">
@@ -754,7 +855,10 @@
         </div>
         <div class="sc-modal-foot">
             <button type="button" class="sc-btn" data-close-create>Batal</button>
-            <button type="submit" class="sc-btn sc-btn-primary">+ Buat &amp; Buka Editor</button>
+            <button type="submit" class="sc-btn sc-btn-primary">
+                <i class="fa-solid fa-plus"></i>
+                <span>Buat &amp; Buka Editor</span>
+            </button>
         </div>
     </form>
 </dialog>
@@ -812,6 +916,24 @@
     });
     dialog?.addEventListener('click', (e) => {
         if (e.target === dialog) dialog.close?.();
+    });
+
+    document.querySelectorAll('[data-loading-form]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            const confirmMsg = form.dataset.confirm;
+            if (confirmMsg && !window.confirm(confirmMsg)) {
+                e.preventDefault();
+                return;
+            }
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (!submitBtn || submitBtn.disabled) {
+                e.preventDefault();
+                return;
+            }
+            const label = form.dataset.loadingText || 'Memproses...';
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>${label}</span>`;
+        });
     });
 })();
 </script>

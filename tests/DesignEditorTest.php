@@ -72,6 +72,10 @@ final class DesignEditorTest extends TestCase
                 ->assertSeeText('Certificate Creator')
                 ->assertSeeText('Certificate Generator')
                 ->assertDontSee('<span class="sc-brand">Spinotek</span>', false)
+                ->assertSee('font-awesome', false)
+                ->assertSee('data-loading-form', false)
+                ->assertDontSee('🗂')
+                ->assertDontSee('🎓')
                 ->assertSee('create-template-modal')
                 ->assertSee('sc-preview-stage');
             $this->assertSame(1, CertificateDesignRecord::query()->count());
@@ -124,6 +128,8 @@ final class DesignEditorTest extends TestCase
             ->assertOk()
             ->assertSeeText('Simpan desain')
             ->assertSeeText('Certificate Generator')
+            ->assertSee('font-awesome', false)
+            ->assertSee('fa-spinner fa-spin', false)
             ->assertDontSee('<span class="sc-brand">Spinotek</span>', false);
         $design = $editor->viewData('design');
         $layout = $editor->viewData('layout');

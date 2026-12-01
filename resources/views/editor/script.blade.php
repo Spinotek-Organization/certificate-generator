@@ -891,15 +891,22 @@
         return response;
     }
 
-    async function run(action) {
+    async function run(action, triggerBtn = null, loadingLabel = null) {
         if (work.disabled) return;
         work.disabled = true;
         work.setAttribute('aria-busy', 'true');
+        const originalHtml = triggerBtn ? triggerBtn.innerHTML : null;
+        if (triggerBtn && loadingLabel) {
+            triggerBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>${loadingLabel}</span>`;
+        }
         try {
             await action();
         } catch (error) {
             message(error.message, true);
         } finally {
+            if (triggerBtn && originalHtml !== null) {
+                triggerBtn.innerHTML = originalHtml;
+            }
             work.removeAttribute('aria-busy');
             work.disabled = false;
         }
@@ -917,6 +924,7 @@
         event.target.value = '';
         if (!file) return;
         run(async () => {
+            message('Mengunggah gambar dasar...');
             const uploaded = await uploadImage(file);
             applyBackgroundImage(uploaded.background, uploaded.width, uploaded.height);
             message('Gambar dasar berhasil diunggah (' + uploaded.width + '×' + uploaded.height + ' px).');
@@ -928,25 +936,29 @@
         event.target.value = '';
         imageAction = null;
         if (!file || !action) return;
+        const replaceBtn = find('[data-action=replace-image]');
         run(async () => {
+            message('Mengunggah gambar...');
             const uploaded = await uploadImage(file);
             const image = uploaded.background;
             if (action.element) {
                 action.element.image = image;
                 paint(action.element);
                 changed();
+                message('Gambar elemen diperbarui.');
                 return;
             }
             appendElement({type: 'image', label: action.label, image, width: Math.min(38, pageW), height: 22});
-        });
+            message('Gambar ditambahkan ke kanvas.');
+        }, action.element ? replaceBtn : null, 'Mengunggah...');
     };
-    find('[data-action=preview]').onclick = () => run(async () => {
+    find('[data-action=preview]').onclick = (event) => run(async () => {
         const response = await request(root.dataset.preview, 'POST', {layout});
         previewUrl = URL.createObjectURL(await response.blob());
         find('iframe').src = previewUrl;
         find('[data-preview-link]').href = previewUrl;
         dialog.showModal();
-    });
+    }, event.currentTarget, 'Membuat PDF...');
     find('[data-close]').onclick = () => dialog.close();
     dialog.addEventListener('close', () => {
         find('iframe').removeAttribute('src');
@@ -954,7 +966,7 @@
         URL.revokeObjectURL(previewUrl);
         previewUrl = null;
     });
-    find('[data-action=save]').onclick = () => run(async () => {
+    find('[data-action=save]').onclick = (event) => run(async () => {
         await request(root.dataset.save, 'PUT', {
             name: meta.name,
             category: meta.category === 'general' ? null : meta.category,
@@ -964,7 +976,7 @@
         });
         dirty = false;
         message('Desain & pengaturan template tersimpan.');
-    });
+    }, event.currentTarget, 'Menyimpan...');
     window.addEventListener('beforeunload', event => {
         if (dirty) { event.preventDefault(); event.returnValue = ''; }
     });
