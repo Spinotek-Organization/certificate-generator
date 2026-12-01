@@ -32,6 +32,11 @@
                     <span class="sc-brand">Spinotek</span>
                     <h1>{{ $design->name }}</h1>
                 </div>
+                <nav class="sc-topnav" aria-label="Menu editor">
+                    <a href="{{ $backUrl }}">Template</a>
+                    <span class="sc-topnav-active" aria-current="page">Editor</span>
+                    <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank">Verifikasi ↗</a>
+                </nav>
                 <div class="sc-actions">
                     <a href="{{ $backUrl }}" class="sc-head-link">Daftar Template</a>
                     <button type="button" data-action="preview">Pratinjau PDF</button>
@@ -39,9 +44,63 @@
                 </div>
             </div>
         </header>
-        <p role="status" aria-live="polite" class="sc-status" hidden></p>
 
         <div class="sc-workspace">
+            <aside class="sc-left-sidebar" aria-label="Navigasi template">
+                <div class="sc-side-group">
+                    <div class="sc-side-label">Navigasi</div>
+                    <a href="{{ $backUrl }}" class="sc-side-link">← Semua Template</a>
+                    <a href="{{ route('spinotek.certificates.verify.index') }}" target="_blank" class="sc-side-link">
+                        <span>Halaman Verifikasi</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+
+                <div class="sc-side-group">
+                    <div class="sc-side-label">Template Lainnya</div>
+                    <div class="sc-side-scroll">
+                        @foreach ($designs as $item)
+                            <a href="{{ route('spinotek.design.edit', $item) }}"
+                               @class(['sc-side-link', 'is-active' => $item->id === $design->id])
+                               title="{{ $item->name }}">
+                                <span class="sc-side-item-text">{{ $item->name }}</span>
+                                <span class="sc-side-cat">{{ $item->categoryLabel() }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="sc-checklist-card" aria-label="Status desain template">
+                    <div class="sc-checklist-top">
+                        <span class="sc-checklist-title">Status Desain</span>
+                        <span class="sc-checklist-badge" data-checklist-ratio>3/3</span>
+                    </div>
+                    <div class="sc-progress-track" aria-hidden="true">
+                        <div class="sc-progress-fill" data-checklist-bar></div>
+                    </div>
+                    <div class="sc-checklist-items">
+                        <div class="sc-cl-row" data-check-qr>
+                            <span class="sc-cl-icon" aria-hidden="true">
+                                <svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                            </span>
+                            <span>QR verifikasi aktif</span>
+                        </div>
+                        <div class="sc-cl-row" data-check-elements>
+                            <span class="sc-cl-icon" aria-hidden="true">
+                                <svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                            </span>
+                            <span>{{ count($layout['elements'] ?? []) }} elemen terpasang</span>
+                        </div>
+                        <div class="sc-cl-row" data-check-saved>
+                            <span class="sc-cl-icon is-saved" aria-hidden="true">
+                                <svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                            </span>
+                            <span>Tersimpan</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
             <section class="sc-canvas-panel" aria-label="Kanvas desain">
                 <div class="sc-sheet-info">
                     <div class="sc-sheet-title">
@@ -49,6 +108,7 @@
                         <span data-page-size>{{ $layout['page']['width'] }} × {{ $layout['page']['height'] }} mm</span>
                     </div>
                     <div class="sc-sheet-meta">
+                        <p role="status" aria-live="polite" class="sc-status" hidden></p>
                         <button type="button" data-open-appearance aria-controls="sc-theme" class="sc-palette-tag">
                             <span class="sc-palette-dot" aria-hidden="true"></span>
                             <span data-active-palette></span>
@@ -213,6 +273,44 @@
         <iframe title="Pratinjau PDF sertifikat"></iframe>
     </dialog>
     <script>@include('spinotek-certificates::editor.script')</script>
+    <script>
+    (() => {
+        const nodes = document.querySelector('.sc-nodes');
+        const statusEl = document.querySelector('.sc-status');
+        const countText = document.querySelector('[data-check-elements] span:last-child');
+        const savedRow = document.querySelector('[data-check-saved]');
+        const ratioEl = document.querySelector('[data-checklist-ratio]');
+        const barEl = document.querySelector('[data-checklist-bar]');
+        if (!nodes || !countText || !savedRow) return;
+
+        const updateCount = () => {
+            countText.textContent = nodes.querySelectorAll('.sc-node').length + ' elemen terpasang';
+        };
+        new MutationObserver(updateCount).observe(nodes, {childList: true});
+        if (statusEl) {
+            new MutationObserver(() => {
+                const text = statusEl.textContent || '';
+                const icon = savedRow.querySelector('.sc-cl-icon');
+                const label = savedRow.querySelector('span:last-child');
+                if (text.includes('Perubahan belum disimpan')) {
+                    icon?.classList.remove('is-saved');
+                    icon?.classList.add('is-dirty');
+                    if (icon) icon.innerHTML = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="currentColor" stroke="none"/></svg>';
+                    if (label) label.textContent = 'Belum disimpan';
+                    if (ratioEl) { ratioEl.textContent = '2/3'; ratioEl.classList.add('is-dirty'); }
+                    barEl?.classList.add('is-dirty');
+                } else if (text.includes('tersimpan')) {
+                    icon?.classList.remove('is-dirty');
+                    icon?.classList.add('is-saved');
+                    if (icon) icon.innerHTML = '<svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';
+                    if (label) label.textContent = 'Tersimpan';
+                    if (ratioEl) { ratioEl.textContent = '3/3'; ratioEl.classList.remove('is-dirty'); }
+                    barEl?.classList.remove('is-dirty');
+                }
+            }).observe(statusEl, {childList: true, characterData: true, subtree: true, attributes: true});
+        }
+    })();
+    </script>
 </main>
 </body>
 </html>
