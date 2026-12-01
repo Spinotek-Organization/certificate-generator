@@ -132,31 +132,32 @@
 
         /* Main Workspace */
         .sc-main {
-            padding: 1.75rem 2rem 3.5rem;
+            padding: 1.25rem 1.75rem 3rem;
             display: grid;
             align-content: start;
-            gap: 1.5rem;
+            gap: 1rem;
             max-width: 84rem;
             width: 100%;
             margin: 0 auto;
         }
 
-        /* Vibrant Hero Banner */
+        /* Compact Vibrant Hero Banner */
         .sc-hero {
             position: relative;
             overflow: hidden;
             background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 54%, #4f46e5 100%);
             border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 1rem;
-            padding: 1.85rem 2rem;
+            border-radius: 0.9rem;
+            padding: 1.15rem 1.5rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1.35rem;
-            flex-wrap: wrap;
+            gap: 1.25rem;
+            flex-wrap: nowrap;
             color: #ffffff;
-            box-shadow: 0 14px 30px rgba(30, 58, 138, 0.16);
+            box-shadow: 0 10px 24px rgba(30, 58, 138, 0.14);
         }
+        .sc-hero > div:first-child { min-width: 0; }
         .sc-hero::before {
             content: "";
             position: absolute;
@@ -164,84 +165,71 @@
             background-image:
                 linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-            background-size: 28px 28px;
+            background-size: 24px 24px;
             pointer-events: none;
         }
         .sc-hero::after {
             content: "";
             position: absolute;
-            width: 18rem;
-            height: 18rem;
-            right: -4rem;
-            top: -7rem;
+            width: 14rem;
+            height: 14rem;
+            right: -3rem;
+            top: -5rem;
             border-radius: 999px;
             background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
             pointer-events: none;
         }
         .sc-hero > * { position: relative; z-index: 1; }
-        .sc-hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            font-size: 0.78rem;
-            font-weight: 650;
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            padding: 0.28rem 0.78rem;
-            border-radius: 999px;
-            margin-bottom: 0.65rem;
-        }
         .sc-hero h1 {
             margin: 0;
-            font-size: 1.65rem;
+            font-size: 1.38rem;
             font-weight: 750;
             color: #ffffff;
-            letter-spacing: -0.025em;
+            letter-spacing: -0.02em;
             line-height: 1.2;
         }
         .sc-hero-sub {
-            margin: 0.4rem 0 0;
-            font-size: 0.94rem;
-            color: rgba(255, 255, 255, 0.88);
-            max-width: 39rem;
+            margin: 0.25rem 0 0;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.9);
         }
         .sc-hero-actions {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
+            gap: 0.65rem;
+            flex-shrink: 0;
         }
         .sc-search-wrap {
             position: relative;
-            width: min(100%, 18.5rem);
+            width: min(100%, 17.5rem);
         }
         .sc-search-wrap i {
             position: absolute;
-            left: 0.9rem;
+            left: 0.85rem;
             top: 50%;
             transform: translateY(-50%);
             color: #64748b;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             pointer-events: none;
         }
         .sc-search {
             width: 100%;
-            padding: 0.64rem 0.95rem 0.64rem 2.35rem;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 0.6rem;
-            background: rgba(255, 255, 255, 0.96);
+            padding: 0.5rem 0.85rem 0.5rem 2.25rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.55rem;
+            background: #ffffff;
             color: var(--cg-text);
             font: inherit;
-            font-size: 0.9rem;
+            font-size: 0.875rem;
         }
-        .sc-search:focus { outline: none; background: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28); }
+        .sc-search:focus { outline: none; border-color: var(--cg-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
         .sc-btn-hero {
             background: #ffffff;
             border-color: #ffffff;
             color: #1d4ed8;
             font-weight: 700;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
         }
         .sc-btn-hero:hover { background: #eff6ff; border-color: #eff6ff; color: #1e40af; }
 
@@ -249,46 +237,53 @@
         .sc-stats {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1rem;
+            gap: 0.9rem;
         }
         .sc-stat-card {
             background: var(--cg-surface);
             border: 1px solid var(--cg-border);
-            border-radius: 0.9rem;
-            padding: 1.15rem 1.25rem;
+            border-radius: 0.85rem;
+            padding: 0.88rem 1.1rem;
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.88rem;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
         }
         .sc-stat-icon {
-            width: 2.9rem;
-            height: 2.9rem;
-            border-radius: 0.78rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.68rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             flex-shrink: 0;
         }
         .sc-stat-icon.blue { background: #eff6ff; color: #2563eb; }
         .sc-stat-icon.green { background: #ecfdf5; color: #059669; }
         .sc-stat-icon.amber { background: #fef3c7; color: #d97706; }
-        .sc-stat-label { font-size: 0.82rem; font-weight: 600; color: var(--cg-muted); }
-        .sc-stat-value { font-size: 1.45rem; font-weight: 750; color: var(--cg-text); line-height: 1.2; margin-top: 0.12rem; }
-        .sc-stat-value.sm { font-size: 1.05rem; }
-        .sc-stat-hint { font-size: 0.8rem; color: #64748b; margin-top: 0.18rem; }
+        .sc-stat-label { font-size: 0.78rem; font-weight: 600; color: var(--cg-muted); }
+        .sc-stat-value { font-size: 1.28rem; font-weight: 750; color: var(--cg-text); line-height: 1.18; margin-top: 0.08rem; }
+        .sc-stat-value.sm { font-size: 1rem; }
+        .sc-stat-hint { font-size: 0.78rem; color: #64748b; margin-top: 0.12rem; }
 
         /* Section Header */
         .sc-section-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            margin-top: 0.25rem;
+        }
+        .sc-section-tools {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
             flex-wrap: wrap;
         }
-        .sc-section-title { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--cg-text); }
-        .sc-section-count { font-size: 0.85rem; color: var(--cg-muted); font-weight: 550; }
+        .sc-section-title { margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--cg-text); }
+        .sc-section-count { font-size: 0.84rem; color: var(--cg-muted); font-weight: 550; white-space: nowrap; }
 
         /* Template Cards Grid */
         .sc-grid {
@@ -558,6 +553,9 @@
         .sc-alert { padding: 0.85rem 1.1rem; border-radius: 0.65rem; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-weight: 600; }
         .sc-empty { text-align: center; padding: 3rem 1.5rem; color: var(--cg-muted); font-size: 0.95rem; }
 
+        @media (max-width: 48rem) {
+            .sc-hero { flex-wrap: wrap; }
+        }
         @media (max-width: 62rem) {
             .sc-stats { grid-template-columns: 1fr; }
             .sc-topbar { grid-template-columns: auto auto; }
@@ -646,18 +644,10 @@
     <main class="sc-main">
         <section class="sc-hero">
             <div>
-                <div class="sc-hero-badge">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Studio Desain &amp; Penomoran Sertifikat</span>
-                </div>
                 <h1>Certificate Creator</h1>
-                <p class="sc-hero-sub">Kelola template sertifikat per kategori program, atur gambar latar &amp; tata letak visual, serta pantau statistik penerbitan sertifikat.</p>
+                <p class="sc-hero-sub">Kelola template sertifikat per kategori program, desain visual kanvas, dan pantau penerbitan sertifikat.</p>
             </div>
             <div class="sc-hero-actions">
-                <div class="sc-search-wrap">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="search" class="sc-search" data-template-search placeholder="Cari nama template atau slug..." aria-label="Cari template">
-                </div>
                 <button type="button" class="sc-btn sc-btn-hero" data-open-create>
                     <i class="fa-solid fa-plus"></i>
                     <span>Buat Template Baru</span>
@@ -703,8 +693,16 @@
         </section>
 
         <div class="sc-section-bar">
-            <h2 class="sc-section-title">Daftar Template Sertifikat</h2>
-            <span class="sc-section-count" data-visible-count>{{ $designs->count() }} template ditampilkan</span>
+            <div>
+                <h2 class="sc-section-title">Daftar Template Sertifikat</h2>
+            </div>
+            <div class="sc-section-tools">
+                <div class="sc-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" class="sc-search" data-template-search placeholder="Cari nama template atau slug..." aria-label="Cari template">
+                </div>
+                <span class="sc-section-count" data-visible-count>{{ $designs->count() }} template ditampilkan</span>
+            </div>
         </div>
 
         <section class="sc-grid" data-template-grid>
