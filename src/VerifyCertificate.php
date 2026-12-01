@@ -65,6 +65,9 @@ class VerifyCertificate
         $showFrame = (bool) ($layout['frame'] ?? true);
         $fields = $certificate->templateFields();
         $qrDataUri = 'data:image/png;base64,' . base64_encode(CertificatePdf::qrImage($certificate->verificationUrl()));
+        $pdfHelper = new CertificatePdf();
+        $fontMetrics = CertificatePdf::createDompdf()->getFontMetrics();
+        $pointsPerMillimeter = 72 / 25.4;
 
         $fonts = [
             'sans' => 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -75,12 +78,14 @@ class VerifyCertificate
         $elements = [];
         foreach ($layout['elements'] ?? [] as $el) {
             $type = $el['type'] ?? 'text';
+            $elWidth = (float) ($el['width'] ?? 20);
+            $elHeight = (float) ($el['height'] ?? 10);
             $base = [
                 'type' => $type,
                 'left' => ((float) ($el['x'] ?? 0) / $width * 100),
                 'top' => ((float) ($el['y'] ?? 0) / $height * 100),
-                'width' => ((float) ($el['width'] ?? 20) / $width * 100),
-                'height' => ((float) ($el['height'] ?? 10) / $height * 100),
+                'width' => ($elWidth / $width * 100),
+                'height' => ($elHeight / $height * 100),
             ];
 
             if ($type === 'qr') {
@@ -106,7 +111,14 @@ class VerifyCertificate
                 : (string) ($el['text'] ?? '');
 
             $fontKey = $el['font'] ?? 'sans';
-            $fontSize = (float) ($el['font_size'] ?? 12);
+            $fontSize = $pdfHelper->fitText(
+                $fontMetrics,
+                CertificatePdf::fontFamilyName($fontKey),
+                $text,
+                (float) ($el['font_size'] ?? 12),
+                $elWidth * $pointsPerMillimeter,
+                $elHeight * $pointsPerMillimeter
+            );
             $color = CertificateDesign::isHexColor($el['color'] ?? null)
                 ? $el['color']
                 : $theme['text'];

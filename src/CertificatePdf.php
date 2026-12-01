@@ -18,6 +18,28 @@ class CertificatePdf
         return (new PngWriter)->write(new QrCode($url, errorCorrectionLevel: ErrorCorrectionLevel::Medium, size: 600, margin: 80))->getString();
     }
 
+    public static function fontFamilyName(?string $font): string
+    {
+        return match ($font) {
+            'serif' => 'DejaVu Serif',
+            'mono' => 'DejaVu Sans Mono',
+            default => 'DejaVu Sans',
+        };
+    }
+
+    public static function createDompdf(): Dompdf
+    {
+        $cache = storage_path('framework/certificate-generator');
+        File::ensureDirectoryExists($cache);
+        $options = new Options();
+        $options->setFontCache($cache);
+        $options->setTempDir($cache);
+        $options->setAllowedProtocols(['data://']);
+        $options->setIsJavascriptEnabled(false);
+
+        return new Dompdf($options);
+    }
+
     public function render(array $fields, string $url, ?array $layout = null): string
     {
         $this->ensureMemoryForRendering();
@@ -29,14 +51,7 @@ class CertificatePdf
         $width = (float) $layout['page']['width'];
         $height = (float) $layout['page']['height'];
 
-        $cache = storage_path('framework/certificate-generator');
-        File::ensureDirectoryExists($cache);
-        $options = new Options();
-        $options->setFontCache($cache);
-        $options->setTempDir($cache);
-        $options->setAllowedProtocols(['data://']);
-        $options->setIsJavascriptEnabled(false);
-        $pdf = new Dompdf($options);
+        $pdf = self::createDompdf();
         $pointsPerMillimeter = 72 / 25.4;
         $pdf->setPaper([0, 0, $width * $pointsPerMillimeter, $height * $pointsPerMillimeter]);
 
@@ -77,11 +92,7 @@ class CertificatePdf
                 'variable' => (string) ($fields[$element['field']] ?? ''),
                 default => throw new UnexpectedValueException('Tipe elemen tidak dikenal: '.$element['type']),
             };
-            $font = match ($element['font'] ?? 'sans') {
-                'serif' => 'DejaVu Serif',
-                'mono' => 'DejaVu Sans Mono',
-                default => 'DejaVu Sans',
-            };
+            $font = self::fontFamilyName($element['font'] ?? null);
             $align = in_array($element['align'] ?? '', ['center', 'right'], true) ? $element['align'] : 'left';
             $size = $this->fitText(
                 $pdf->getFontMetrics(),
@@ -144,7 +155,7 @@ class CertificatePdf
         return implode('', $parts);
     }
 
-    private function fitText(FontMetrics $metrics, string $family, string $value, float $size, float $width, float $height): float
+    public function fitText(FontMetrics $metrics, string $family, string $value, float $size, float $width, float $height): float
     {
         if ($value === '') {
             return $size;

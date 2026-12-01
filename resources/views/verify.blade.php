@@ -268,18 +268,24 @@
         .sc-cert-node {
             position: absolute;
             overflow: hidden;
-            overflow-wrap: anywhere;
-            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            white-space: normal;
             line-height: 1.15;
             user-select: none;
+        }
+        .sc-cert-node.is-qr,
+        .sc-cert-node.is-img {
+            font-size: 0;
+            line-height: 0;
         }
         .sc-cert-node.is-qr img,
         .sc-cert-node.is-img img {
             display: block;
             width: 100%;
             height: 100%;
+            box-sizing: border-box;
+            object-fit: contain;
         }
-        .sc-cert-node.is-img img { object-fit: contain; }
         .sc-cert-watermark {
             position: absolute;
             inset: 0;

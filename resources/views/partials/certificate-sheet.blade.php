@@ -27,20 +27,11 @@
     <div class="sc-cert-nodes">
         @foreach ($preview['elements'] as $el)
             @if ($el['type'] === 'qr')
-                <div class="sc-cert-node is-qr"
-                     style="left: {{ $el['left'] }}%; top: {{ $el['top'] }}%; width: {{ $el['width'] }}%; height: {{ $el['height'] }}%;">
-                    <img src="{{ $el['src'] }}" alt="QR Verifikasi" style="border: {{ $el['border'] }}; background: #ffffff;">
-                </div>
+                <div class="sc-cert-node is-qr" style="left: {{ $el['left'] }}%; top: {{ $el['top'] }}%; width: {{ $el['width'] }}%; height: {{ $el['height'] }}%;"><img src="{{ $el['src'] }}" alt="QR Verifikasi" style="border: {{ $el['border'] }}; background: #ffffff;"></div>
             @elseif ($el['type'] === 'image')
-                <div class="sc-cert-node is-img"
-                     style="left: {{ $el['left'] }}%; top: {{ $el['top'] }}%; width: {{ $el['width'] }}%; height: {{ $el['height'] }}%;">
-                    <img src="{{ $el['src'] }}" alt="{{ $el['label'] }}">
-                </div>
+                <div class="sc-cert-node is-img" style="left: {{ $el['left'] }}%; top: {{ $el['top'] }}%; width: {{ $el['width'] }}%; height: {{ $el['height'] }}%;"><img src="{{ $el['src'] }}" alt="{{ $el['label'] }}"></div>
             @else
-                <div class="sc-cert-node"
-                     style="left: {{ $el['left'] }}%; top: {{ $el['top'] }}%; width: {{ $el['width'] }}%; height: {{ $el['height'] }}%; font-family: {{ $el['fontFamily'] }}; font-size: {{ $el['fontSizeCqw'] }}cqw; text-align: {{ $el['align'] }}; color: {{ $el['color'] }};">
-                    <span>{!! nl2br(e($el['text']), false) !!}</span>
-                </div>
+                <div class="sc-cert-node" style="left: {{ $el['left'] }}%; top: {{ $el['top'] }}%; width: {{ $el['width'] }}%; height: {{ $el['height'] }}%; font-family: {{ $el['fontFamily'] }}; font-size: {{ $el['fontSizeCqw'] }}cqw; text-align: {{ $el['align'] }}; color: {{ $el['color'] }};">{!! nl2br(e($el['text']), false) !!}</div>
             @endif
         @endforeach
     </div>

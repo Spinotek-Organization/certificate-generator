@@ -187,7 +187,7 @@ final class CertificateTest extends TestCase
             ->assertDontSeeText('Kode Verifikasi')
             ->assertDontSeeText('Spinotek');
 
-        $this->get('/certificates/verify?q='.urlencode($certificate->certificate_number))
+        $verifyResponse = $this->get('/certificates/verify?q='.urlencode($certificate->certificate_number))
             ->assertOk()
             ->assertSeeText('Rani & Putri')
             ->assertSeeText($certificate->certificate_number)
@@ -196,6 +196,11 @@ final class CertificateTest extends TestCase
             ->assertSeeText('Perbesar Preview')
             ->assertDontSee($certificate->code, false)
             ->assertDontSeeText('Kode Verifikasi');
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/<div class="sc-cert-node(?:\s[^"]*)?"[^>]*>\s+/',
+            $verifyResponse->getContent()
+        );
 
         $this->get('/certificates/verify?q='.urlencode($certificate->code))
             ->assertOk()
