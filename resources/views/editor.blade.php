@@ -29,7 +29,7 @@
             <div class="sc-head-inner">
                 <div class="sc-title">
                     @include('spinotek-certificates::partials.brand-logo')
-                    <span class="sc-brand">Spinotek</span>
+                    <span class="sc-brand">Certificate Generator</span>
                     <h1>{{ $design->name }}</h1>
                 </div>
                 <nav class="sc-topnav" aria-label="Menu editor">

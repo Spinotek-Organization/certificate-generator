@@ -19,12 +19,21 @@ class DesignEditor
     {
         CertificateDesign::ensureDefaultRecord();
 
+        $designs = CertificateDesign::all();
+        $designs->loadCount('certificates');
+
         return view('spinotek-certificates::designs.index', [
-            'designs' => CertificateDesign::all(),
+            'designs' => $designs,
             'categories' => config('certificate-generator.categories', ['general' => 'Umum']),
             'defaultNumberFormat' => config('certificate-generator.number.format', 'CERT/{CAT}/{YYYY}/{SEQ:5}'),
             'backgroundPresets' => BackgroundPresetRegistry::all(),
             'backUrl' => config('certificate-generator.admin_back_url', '/'),
+            'stats' => [
+                'total_templates' => $designs->count(),
+                'total_certificates' => Certificate::query()->count(),
+                'valid_certificates' => Certificate::query()->where('status', Certificate::STATUS_VALID)->count(),
+                'default_design' => $designs->firstWhere('is_default', true) ?? $designs->first(),
+            ],
         ]);
     }
 

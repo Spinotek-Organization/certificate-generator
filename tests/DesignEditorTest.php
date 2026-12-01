@@ -67,7 +67,13 @@ final class DesignEditorTest extends TestCase
         try {
             BackgroundPresetRegistry::register('spinotek-gold', 'Spinotek Gold', $presetFile);
 
-            $this->get(self::CREATOR)->assertOk()->assertSeeText('Certificate Creator');
+            $this->get(self::CREATOR)
+                ->assertOk()
+                ->assertSeeText('Certificate Creator')
+                ->assertSeeText('Certificate Generator')
+                ->assertDontSee('<span class="sc-brand">Spinotek</span>', false)
+                ->assertSee('create-template-modal')
+                ->assertSee('sc-preview-stage');
             $this->assertSame(1, CertificateDesignRecord::query()->count());
 
             // Delete blocked when only 1 template exists.
@@ -114,7 +120,11 @@ final class DesignEditorTest extends TestCase
     {
         $this->actingAs(new GenericUser(['id' => 1]));
 
-        $editor = $this->get(self::EDITOR)->assertOk()->assertSeeText('Simpan desain');
+        $editor = $this->get(self::EDITOR)
+            ->assertOk()
+            ->assertSeeText('Simpan desain')
+            ->assertSeeText('Certificate Generator')
+            ->assertDontSee('<span class="sc-brand">Spinotek</span>', false);
         $design = $editor->viewData('design');
         $layout = $editor->viewData('layout');
         $layout['frame'] = false;
