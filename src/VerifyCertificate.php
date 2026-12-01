@@ -15,6 +15,7 @@ class VerifyCertificate
 
         if ($searched) {
             $certificate = Certificate::query()
+                ->with(['snapshot', 'design'])
                 ->where('code', $query)
                 ->orWhere('certificate_number', $query)
                 ->first();
@@ -35,20 +36,98 @@ class VerifyCertificate
 
         $clientName = trim((string) (config('certificate-generator.client.name') ?: config('app.name', 'Portal Sertifikat')));
         $clientTagline = trim((string) (config('certificate-generator.client.tagline') ?: 'Portal Verifikasi Sertifikat Resmi'));
-        $clientLogoUrl = config('certificate-generator.client.logo_url');
-        $clientFaviconUrl = config('certificate-generator.client.favicon_url') ?: $clientLogoUrl;
         $clientWebsiteUrl = config('certificate-generator.client.website_url') ?: url('/');
 
         return response()->view('spinotek-certificates::verify', [
             'certificate' => $certificate,
+            'preview' => $certificate ? $this->buildPreviewPayload($certificate) : null,
             'query' => $query,
             'searched' => $searched,
             'publicVariableLabels' => $publicVariableLabels,
             'clientName' => $clientName,
             'clientTagline' => $clientTagline,
-            'clientLogoUrl' => is_string($clientLogoUrl) && trim($clientLogoUrl) !== '' ? trim($clientLogoUrl) : null,
-            'clientFaviconUrl' => is_string($clientFaviconUrl) && trim($clientFaviconUrl) !== '' ? trim($clientFaviconUrl) : null,
             'clientWebsiteUrl' => $clientWebsiteUrl,
         ], $status);
+    }
+
+    /**
+     * Build scaled visual preview metadata matching the certificate's issued layout snapshot.
+     */
+    protected function buildPreviewPayload(Certificate $certificate): array
+    {
+        $layout = $certificate->snapshot?->layout
+            ?? $certificate->design?->layout
+            ?? CertificateDesign::current();
+
+        $width = max(1.0, (float) ($layout['page']['width'] ?? 297.0));
+        $height = max(1.0, (float) ($layout['page']['height'] ?? 210.0));
+        $theme = CertificateDesign::resolveTheme($layout);
+        $showFrame = (bool) ($layout['frame'] ?? true);
+        $fields = $certificate->templateFields();
+        $qrDataUri = 'data:image/png;base64,' . base64_encode(CertificatePdf::qrImage($certificate->verificationUrl()));
+
+        $fonts = [
+            'sans' => 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+            'serif' => 'Georgia, "Times New Roman", serif',
+            'mono' => 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        ];
+
+        $elements = [];
+        foreach ($layout['elements'] ?? [] as $el) {
+            $type = $el['type'] ?? 'text';
+            $base = [
+                'type' => $type,
+                'left' => ((float) ($el['x'] ?? 0) / $width * 100),
+                'top' => ((float) ($el['y'] ?? 0) / $height * 100),
+                'width' => ((float) ($el['width'] ?? 20) / $width * 100),
+                'height' => ((float) ($el['height'] ?? 10) / $height * 100),
+            ];
+
+            if ($type === 'qr') {
+                $elements[] = $base + [
+                    'src' => $qrDataUri,
+                    'border' => (! $theme['legacy'] && $showFrame)
+                        ? ((0.25 / $width * 100) . 'cqw solid ' . $theme['accent'])
+                        : 'none',
+                ];
+                continue;
+            }
+
+            if ($type === 'image') {
+                $elements[] = $base + [
+                    'src' => (string) ($el['image'] ?? ''),
+                    'label' => (string) ($el['label'] ?? 'Gambar'),
+                ];
+                continue;
+            }
+
+            $text = $type === 'variable'
+                ? (string) ($fields[$el['field'] ?? ''] ?? '')
+                : (string) ($el['text'] ?? '');
+
+            $fontKey = $el['font'] ?? 'sans';
+            $fontSize = (float) ($el['font_size'] ?? 12);
+            $color = CertificateDesign::isHexColor($el['color'] ?? null)
+                ? $el['color']
+                : $theme['text'];
+
+            $elements[] = $base + [
+                'text' => $text,
+                'fontFamily' => $fonts[$fontKey] ?? $fonts['sans'],
+                'fontSizeCqw' => ($fontSize * 25.4 / 72 / $width * 100),
+                'align' => in_array($el['align'] ?? '', ['center', 'right'], true) ? $el['align'] : 'left',
+                'color' => $color,
+            ];
+        }
+
+        return [
+            'width' => $width,
+            'height' => $height,
+            'background' => $layout['background'] ?? null,
+            'theme' => $theme,
+            'showFrame' => $showFrame,
+            'frameLines' => CertificateDesign::frameLines($width, $height),
+            'elements' => $elements,
+        ];
     }
 }

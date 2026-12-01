@@ -1,10 +1,8 @@
 @php
     $clientName = $clientName ?? config('app.name', 'Portal Sertifikat');
     $clientTagline = $clientTagline ?? 'Portal Verifikasi Sertifikat Resmi';
-    $clientLogoUrl = $clientLogoUrl ?? null;
-    $clientFaviconUrl = $clientFaviconUrl ?? $clientLogoUrl;
     $clientWebsiteUrl = $clientWebsiteUrl ?? url('/');
-    $clientInitial = strtoupper(mb_substr(trim((string) $clientName), 0, 1) ?: 'S');
+    $inputValue = $certificate ? $certificate->certificate_number : $query;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -13,283 +11,500 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Verifikasi Sertifikat — {{ $clientName }}</title>
-    @if ($clientFaviconUrl)
-        <link rel="icon" href="{{ $clientFaviconUrl }}">
-    @else
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230066ff'/%3E%3Cpath d='M9.5 16.5l4.2 4.2 8.8-8.9' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    @endif
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9.5 16.5l4.2 4.2 8.8-8.9' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
+        :root {
+            --vp-primary: #2563eb;
+            --vp-primary-dark: #1d4ed8;
+            --vp-bg: #f1f5f9;
+            --vp-surface: #ffffff;
+            --vp-border: #e2e8f0;
+            --vp-text: #0f172a;
+            --vp-muted: #64748b;
+        }
+
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            background: #f6f7fb;
-            color: #111827;
-            font: .92rem/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            min-height: 100dvh;
+            background:
+                radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.1) 0%, transparent 42%),
+                radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.09) 0%, transparent 38%),
+                var(--vp-bg);
+            color: var(--vp-text);
+            font: 0.9375rem/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
         a { color: inherit; }
 
-        /* Client Top Bar */
-        .sc-topbar {
-            background: #ffffff;
-            border-bottom: 1px solid #eaedf2;
-            padding: .7rem 1.25rem;
-        }
-        .sc-topbar-inner {
-            max-width: 56rem;
-            margin: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-        .sc-brand-wrap { display: flex; align-items: center; gap: .65rem; min-width: 0; text-decoration: none; }
-        .sc-client-logo { height: 1.9rem; width: auto; max-width: 8rem; object-fit: contain; display: block; }
-        .sc-client-monogram {
-            width: 1.9rem;
-            height: 1.9rem;
-            border-radius: .5rem;
-            background: #0066ff;
-            color: #ffffff;
-            font-weight: 700;
-            font-size: .92rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .sc-client-name { font-weight: 700; color: #0f172a; font-size: .96rem; letter-spacing: -.015em; }
-        .sc-client-sub {
-            font-size: .76rem;
-            font-weight: 600;
-            color: #0052cc;
-            background: #eff6ff;
-            padding: .16rem .6rem;
-            border-radius: 999px;
-        }
-        .sc-back-link {
-            font-size: .83rem;
-            font-weight: 550;
-            color: #4b5563;
-            text-decoration: none;
-            padding: .38rem .75rem;
-            border: 1px solid #e2e6ee;
-            border-radius: .5rem;
-            background: #ffffff;
-            transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-        }
-        .sc-back-link:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
-
-        /* Main Portal Layout */
-        main {
-            max-width: 56rem;
-            margin: clamp(1.5rem, 4.5vh, 2.75rem) auto 3.5rem;
-            padding: 0 1.25rem;
+        .sc-wrap {
+            max-width: 68rem;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem 3.5rem;
             display: grid;
             gap: 1.25rem;
             overflow-wrap: anywhere;
         }
-        .sc-card {
+
+        /* Single Top Back Action (No Navbar, No Logo) */
+        .sc-back-row {
+            display: flex;
+            align-items: center;
+        }
+        .sc-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.52rem 1.05rem;
+            border-radius: 999px;
             background: #ffffff;
-            border: 1px solid #eaedf2;
-            border-radius: .85rem;
-            box-shadow: 0 1px 2px rgb(16 24 40 / 3%);
+            border: 1px solid var(--vp-border);
+            color: #334155;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+        }
+        .sc-back-btn:hover {
+            background: #ffffff;
+            border-color: #94a3b8;
+            color: var(--vp-text);
+            transform: translateX(-2px);
         }
 
-        /* Search Header Card */
-        .sc-search-card { padding: clamp(1.35rem, 3.5vw, 2rem); }
+        .sc-card {
+            background: var(--vp-surface);
+            border: 1px solid var(--vp-border);
+            border-radius: 1.15rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Vibrant Modern Search Hero Card */
+        .sc-search-card {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(1.5rem, 3.5vw, 2.25rem);
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%);
+            border-color: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            box-shadow: 0 14px 32px rgba(30, 58, 138, 0.16);
+        }
+        .sc-search-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+        }
+        .sc-search-card > * { position: relative; z-index: 1; }
+
         .sc-eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: .4rem;
-            font-size: .75rem;
+            gap: 0.45rem;
+            font-size: 0.78rem;
             font-weight: 650;
-            color: #0052cc;
-            background: #eff6ff;
-            padding: .2rem .65rem;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 0.26rem 0.78rem;
             border-radius: 999px;
-            margin-bottom: .75rem;
+            margin-bottom: 0.8rem;
         }
-        h1 { margin: 0 0 .35rem; font-size: clamp(1.45rem, 3.6vw, 1.85rem); font-weight: 700; color: #0f172a; letter-spacing: -.02em; }
-        .subtitle { margin: 0 0 1.35rem; color: #6b7280; font-size: .92rem; max-width: 38rem; }
+        h1 {
+            margin: 0 0 0.4rem;
+            font-size: clamp(1.45rem, 3.4vw, 1.95rem);
+            font-weight: 750;
+            color: #ffffff;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
+        .subtitle {
+            margin: 0 0 1.35rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+            max-width: 42rem;
+        }
 
-        .search-form { display: flex; gap: .6rem; flex-wrap: wrap; }
-        .search-input-wrap { position: relative; flex: 1 1 17rem; }
+        .search-form { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+        .search-input-wrap { position: relative; flex: 1 1 18rem; }
         .search-icon {
             position: absolute;
-            left: .85rem;
+            left: 1rem;
             top: 50%;
             transform: translateY(-50%);
-            width: 1rem;
-            height: 1rem;
-            color: #9ca3af;
+            color: #64748b;
+            font-size: 0.92rem;
             pointer-events: none;
         }
         .search-form input {
             width: 100%;
-            padding: .68rem .95rem .68rem 2.45rem;
-            border: 1px solid #dce2ec;
-            border-radius: .55rem;
+            padding: 0.78rem 1rem 0.78rem 2.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 0.65rem;
             font: inherit;
-            font-size: .92rem;
+            font-size: 0.94rem;
+            background: rgba(255, 255, 255, 0.97);
+            color: var(--vp-text);
+        }
+        .search-form input:focus {
+            outline: none;
             background: #ffffff;
-            color: #111827;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
         }
-        .search-form input:focus { outline: none; border-color: #0066ff; box-shadow: 0 0 0 3px rgb(0 102 255 / 14%); }
         .search-form button {
-            padding: .68rem 1.35rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.78rem 1.4rem;
             border: 0;
-            border-radius: .55rem;
-            background: #0066ff;
-            color: #ffffff;
+            border-radius: 0.65rem;
+            background: #ffffff;
+            color: var(--vp-primary-dark);
             font: inherit;
-            font-size: .92rem;
-            font-weight: 600;
+            font-size: 0.94rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: background-color 120ms ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+            transition: background-color 140ms ease, transform 140ms ease;
         }
-        .search-form button:hover { background: #0052e0; }
+        .search-form button:hover:not(:disabled) { background: #eff6ff; transform: translateY(-1px); }
+        .search-form button:disabled { opacity: 0.75; cursor: wait; }
 
         /* Verification Result Card */
         .sc-result-card { overflow: hidden; }
         .sc-verify-banner {
-            padding: 1.05rem clamp(1.25rem, 3.5vw, 1.85rem);
+            padding: 1.15rem clamp(1.25rem, 3.5vw, 1.85rem);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            border-bottom: 1px solid #eaedf2;
+            border-bottom: 1px solid var(--vp-border);
         }
-        .sc-verify-banner.is-valid { background: #ecfdf5; border-bottom-color: #d1fae5; }
-        .sc-verify-banner.is-revoked { background: #fef2f2; border-bottom-color: #fee2e2; }
-        .sc-banner-left { display: flex; align-items: center; gap: .8rem; }
+        .sc-verify-banner.is-valid {
+            background: linear-gradient(90deg, #ecfdf5 0%, #f0fdfa 100%);
+            border-bottom-color: #bbf7d0;
+        }
+        .sc-verify-banner.is-revoked {
+            background: linear-gradient(90deg, #fef2f2 0%, #fff1f2 100%);
+            border-bottom-color: #fecaca;
+        }
+        .sc-banner-left { display: flex; align-items: center; gap: 0.9rem; }
         .sc-shield {
-            width: 2.35rem;
-            height: 2.35rem;
-            border-radius: .65rem;
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 0.85rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 1.25rem;
             flex-shrink: 0;
         }
-        .is-valid .sc-shield { background: #10b981; color: #ffffff; }
-        .is-revoked .sc-shield { background: #ef4444; color: #ffffff; }
-        .sc-shield svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-        .sc-banner-title { font-weight: 700; font-size: .98rem; color: #0f172a; }
-        .sc-banner-sub { font-size: .81rem; color: #4b5563; }
+        .is-valid .sc-shield { background: #10b981; color: #ffffff; box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28); }
+        .is-revoked .sc-shield { background: #ef4444; color: #ffffff; box-shadow: 0 6px 14px rgba(239, 68, 68, 0.25); }
+        .sc-banner-title { font-weight: 750; font-size: 1.06rem; color: var(--vp-text); }
+        .sc-banner-sub { font-size: 0.84rem; color: #475569; }
 
-        .sc-badges { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
-        .badge { display: inline-block; padding: .2rem .68rem; border-radius: 999px; font-size: .78rem; font-weight: 650; }
-        .status-valid { color: #065f46; background: #d1fae5; }
-        .status-revoked { color: #991b1b; background: #fee2e2; }
-        .category-pill { color: #0052cc; background: #eff6ff; border: 1px solid #dbeafe; }
-
-        .sc-result-body { padding: clamp(1.35rem, 3.5vw, 1.85rem); display: grid; gap: 1.4rem; }
-        .sc-recipient-box {
-            padding-bottom: 1.25rem;
-            border-bottom: 1px solid #f0f2f6;
+        .sc-badges { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.28rem 0.78rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
-        .sc-label { font-size: .76rem; font-weight: 650; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; }
-        .sc-recipient-name { margin: .25rem 0 .45rem; font-size: clamp(1.45rem, 3.8vw, 1.9rem); font-weight: 750; color: #0f172a; letter-spacing: -.02em; line-height: 1.2; }
-        .sc-activity { font-size: 1.02rem; font-weight: 550; color: #374151; }
+        .status-valid { color: #065f46; background: #d1fae5; border: 1px solid #a7f3d0; }
+        .status-revoked { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; }
+        .category-pill { color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; }
 
-        .sc-meta-grid {
+        /* 2-Column Showcase: Preview + Details */
+        .sc-result-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
-            gap: 1rem 1.25rem;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            gap: 0;
         }
-        .sc-meta-item { display: grid; gap: .2rem; align-content: start; }
-        .sc-meta-val { font-size: .94rem; font-weight: 550; color: #111827; }
-        code { background: #f3f5f8; color: #0f172a; padding: .16rem .45rem; border-radius: .35rem; font-size: .84rem; font-weight: 600; display: inline-block; }
+        .sc-preview-pane {
+            background-color: #eef2f7;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+            padding: 1.5rem;
+            border-right: 1px solid var(--vp-border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .sc-cert-frame-wrap {
+            width: 100%;
+            cursor: zoom-in;
+        }
+        .sc-cert-sheet {
+            position: relative;
+            width: 100%;
+            border-radius: 0.35rem;
+            overflow: hidden;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+            container-type: inline-size;
+        }
+        .sc-cert-bg, .sc-cert-frame, .sc-cert-nodes {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .sc-cert-bg { object-fit: fill; display: block; }
+        .sc-cert-frame { pointer-events: none; }
+        .sc-cert-frame-part { position: absolute; }
+        .sc-cert-node {
+            position: absolute;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            line-height: 1.15;
+            user-select: none;
+        }
+        .sc-cert-node.is-qr img,
+        .sc-cert-node.is-img img {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .sc-cert-node.is-img img { object-fit: contain; }
+        .sc-cert-watermark {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(254, 242, 242, 0.45);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .sc-cert-watermark span {
+            transform: rotate(-18deg);
+            font-size: 6cqw;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: rgba(185, 28, 28, 0.72);
+            border: 0.6cqw solid rgba(185, 28, 28, 0.68);
+            padding: 0.8cqw 2.4cqw;
+            border-radius: 1cqw;
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .sc-preview-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .sc-preview-caption { font-size: 0.8rem; color: var(--vp-muted); display: inline-flex; align-items: center; gap: 0.35rem; }
+        .sc-zoom-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.44rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 140ms ease, border-color 140ms ease;
+        }
+        .sc-zoom-btn:hover { background: #f8fafc; border-color: var(--vp-primary); color: var(--vp-primary); }
+
+        .sc-details-pane {
+            padding: 1.5rem clamp(1.25rem, 3vw, 1.75rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .sc-recipient-box {
+            padding-bottom: 1.15rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .sc-label { font-size: 0.75rem; font-weight: 700; color: var(--vp-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .sc-recipient-name {
+            margin: 0.28rem 0 0.4rem;
+            font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+            font-weight: 750;
+            color: var(--vp-text);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+        .sc-activity { font-size: 0.98rem; font-weight: 550; color: #334155; }
+
+        .sc-meta-list { display: grid; gap: 0.95rem; }
+        .sc-meta-row { display: flex; align-items: flex-start; gap: 0.75rem; }
+        .sc-meta-icon {
+            width: 2.15rem;
+            height: 2.15rem;
+            border-radius: 0.6rem;
+            background: #eff6ff;
+            color: var(--vp-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.88rem;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+        .sc-meta-val { font-size: 0.94rem; font-weight: 600; color: var(--vp-text); margin-top: 0.12rem; }
+        code {
+            background: #f1f5f9;
+            color: var(--vp-text);
+            padding: 0.18rem 0.5rem;
+            border-radius: 0.38rem;
+            font-size: 0.86rem;
+            font-weight: 650;
+            display: inline-block;
+        }
 
         .sc-revoke-note {
-            padding: .85rem 1rem;
-            border-radius: .55rem;
+            padding: 0.9rem 1rem;
+            border-radius: 0.65rem;
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #991b1b;
-            font-size: .88rem;
+            font-size: 0.88rem;
         }
+
         .not-found {
-            padding: 1.15rem 1.35rem;
-            border-radius: .75rem;
+            padding: 1.25rem 1.4rem;
+            border-radius: 0.95rem;
             background: #ffffff;
             border: 1px solid #fecaca;
             color: #991b1b;
             display: flex;
             align-items: center;
-            gap: .75rem;
+            gap: 0.85rem;
+            font-weight: 550;
         }
+        .not-found i { font-size: 1.25rem; color: #ef4444; flex-shrink: 0; }
 
-        /* Guide Cards on initial state */
+        /* Friendly Guide Strip on Initial State */
         .sc-guide-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-            gap: .95rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
         }
         .sc-guide-card {
-            padding: 1.15rem 1.2rem;
-            display: grid;
-            gap: .4rem;
-            align-content: start;
+            padding: 1.25rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
         }
-        .sc-guide-num {
-            width: 1.65rem;
-            height: 1.65rem;
-            border-radius: .45rem;
-            background: #eff6ff;
-            color: #0066ff;
-            font-size: .78rem;
-            font-weight: 700;
+        .sc-guide-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: .15rem;
+            font-size: 1.05rem;
+            flex-shrink: 0;
         }
-        .sc-guide-title { font-size: .9rem; font-weight: 650; color: #0f172a; }
-        .sc-guide-desc { font-size: .82rem; color: #6b7280; line-height: 1.48; }
+        .sc-guide-icon.blue { background: #eff6ff; color: #2563eb; }
+        .sc-guide-icon.indigo { background: #eef2ff; color: #4f46e5; }
+        .sc-guide-icon.green { background: #ecfdf5; color: #059669; }
+        .sc-guide-title { font-size: 0.94rem; font-weight: 700; color: var(--vp-text); margin-bottom: 0.25rem; }
+        .sc-guide-desc { font-size: 0.84rem; color: var(--vp-muted); line-height: 1.48; }
+
+        /* Lightbox Modal for Certificate Preview */
+        dialog.sc-zoom-modal {
+            border: 1px solid var(--vp-border);
+            border-radius: 1rem;
+            padding: 0;
+            width: min(95vw, 64rem);
+            background: #ffffff;
+            color: var(--vp-text);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        }
+        dialog.sc-zoom-modal::backdrop {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+        }
+        .sc-zoom-head {
+            padding: 0.95rem 1.25rem;
+            border-bottom: 1px solid var(--vp-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .sc-zoom-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+        .sc-zoom-close {
+            border: 0;
+            background: #f1f5f9;
+            color: #475569;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sc-zoom-close:hover { background: #e2e8f0; color: var(--vp-text); }
+        .sc-zoom-body {
+            padding: 1.25rem;
+            background: #eef2f7;
+        }
 
         .sc-foot {
             text-align: center;
-            color: #6b7280;
-            font-size: .79rem;
-            padding-top: .25rem;
+            color: var(--vp-muted);
+            font-size: 0.82rem;
+            padding-top: 0.35rem;
+        }
+
+        @media (max-width: 56rem) {
+            .sc-result-grid { grid-template-columns: 1fr; }
+            .sc-preview-pane { border-right: 0; border-bottom: 1px solid var(--vp-border); }
+            .sc-guide-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-<header class="sc-topbar">
-    <div class="sc-topbar-inner">
-        <a href="{{ route('spinotek.certificates.verify.index') }}" class="sc-brand-wrap">
-            @if ($clientLogoUrl)
-                <img src="{{ $clientLogoUrl }}" alt="{{ $clientName }}" class="sc-client-logo">
-            @else
-                <span class="sc-client-monogram" aria-hidden="true">{{ $clientInitial }}</span>
-            @endif
-            <span class="sc-client-name">{{ $clientName }}</span>
-            <span class="sc-client-sub">Verifikasi Resmi</span>
+<main class="sc-wrap">
+    <div class="sc-back-row">
+        <a href="{{ $clientWebsiteUrl }}" class="sc-back-btn">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            <span>Kembali</span>
         </a>
-        <a href="{{ $clientWebsiteUrl }}" class="sc-back-link">← Kembali ke {{ $clientName }}</a>
     </div>
-</header>
 
-<main>
     <section class="sc-card sc-search-card">
-        <span class="sc-eyebrow">{{ $clientTagline }}</span>
-        <h1>Verifikasi Keaslian Sertifikat</h1>
-        <p class="subtitle">Pastikan keabsahan sertifikat yang diterbitkan oleh <strong>{{ $clientName }}</strong> dengan memasukkan nomor sertifikat atau memindai QR Code pada dokumen.</p>
+        <span class="sc-eyebrow">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+            <span>{{ $clientTagline }}</span>
+        </span>
+        <h1>Cek Keaslian Sertifikat</h1>
+        <p class="subtitle">Pastikan keabsahan sertifikat resmi yang diterbitkan oleh <strong>{{ $clientName }}</strong> dengan memasukkan nomor sertifikat yang tertera pada dokumen.</p>
 
-        <form method="GET" action="{{ route('spinotek.certificates.verify.index') }}" class="search-form">
+        <form method="GET" action="{{ route('spinotek.certificates.verify.index') }}" class="search-form" data-verify-form>
             <div class="search-input-wrap">
-                <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <circle cx="9" cy="9" r="6"/>
-                    <path d="M13.5 13.5L17 17" stroke-linecap="round"/>
-                </svg>
-                <input type="text" name="q" value="{{ $query }}" placeholder="Masukkan nomor sertifikat (mis. CERT/EVT/2026/00001) atau kode UUID" aria-label="Nomor atau kode sertifikat" required>
+                <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                <input type="text" name="q" value="{{ $inputValue }}" placeholder="Masukkan nomor sertifikat (mis. CERT/EVT/2026/00001)" aria-label="Nomor sertifikat" required>
             </div>
-            <button type="submit">Cek Sertifikat</button>
+            <button type="submit">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                <span>Cek Sertifikat</span>
+            </button>
         </form>
     </section>
 
@@ -298,11 +513,7 @@
             <div @class(['sc-verify-banner', 'is-valid' => $certificate->isValid(), 'is-revoked' => $certificate->isRevoked()])>
                 <div class="sc-banner-left">
                     <span class="sc-shield" aria-hidden="true">
-                        @if ($certificate->isValid())
-                            <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><polyline points="9 12 11.2 14.2 15.5 9.8"/></svg>
-                        @else
-                            <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/><line x1="14.5" y1="9.5" x2="9.5" y2="14.5"/></svg>
-                        @endif
+                        <i class="fa-solid {{ $certificate->isValid() ? 'fa-shield-check fa-circle-check' : 'fa-ban' }}"></i>
                     </span>
                     <div>
                         <div class="sc-banner-title">
@@ -315,75 +526,135 @@
                 </div>
                 <div class="sc-badges">
                     <span @class(['badge', 'status-valid' => $certificate->isValid(), 'status-revoked' => $certificate->isRevoked()])>
-                        {{ $certificate->status }}
+                        <i class="fa-solid {{ $certificate->isValid() ? 'fa-check' : 'fa-xmark' }}" aria-hidden="true"></i>
+                        <span>{{ $certificate->status }}</span>
                     </span>
                     <span class="badge category-pill">{{ $certificate->categoryLabel() }}</span>
                 </div>
             </div>
 
-            <div class="sc-result-body">
-                <div class="sc-recipient-box">
-                    <div class="sc-label">Diberikan Kepada</div>
-                    <div class="sc-recipient-name">{{ $certificate->participant_name }}</div>
-                    <div class="sc-activity">{{ $certificate->activity_title }}</div>
-                </div>
-
-                <div class="sc-meta-grid">
-                    <div class="sc-meta-item">
-                        <span class="sc-label">Nomor Sertifikat</span>
-                        <span class="sc-meta-val"><code>{{ $certificate->certificate_number }}</code></span>
-                    </div>
-                    <div class="sc-meta-item">
-                        <span class="sc-label">Penerbit</span>
-                        <span class="sc-meta-val">{{ $certificate->issuer }}</span>
-                    </div>
-                    <div class="sc-meta-item">
-                        <span class="sc-label">Tanggal Terbit</span>
-                        <span class="sc-meta-val">{{ $certificate->issued_date?->format('d M Y') ?? $certificate->issued_date }}</span>
-                    </div>
-                    <div class="sc-meta-item">
-                        <span class="sc-label">Kode Verifikasi</span>
-                        <span class="sc-meta-val"><code>{{ $certificate->code }}</code></span>
-                    </div>
-                    @foreach ($publicVariableLabels as $key => $label)
-                        @if (! empty($certificate->variables[$key]))
-                            <div class="sc-meta-item">
-                                <span class="sc-label">{{ $label }}</span>
-                                <span class="sc-meta-val">{{ $certificate->variables[$key] }}</span>
-                            </div>
-                        @endif
-                    @endforeach
-                </div>
-
-                @if ($certificate->isRevoked() && $certificate->revoked_reason)
-                    <div class="sc-revoke-note">
-                        <strong>Alasan Pencabutan:</strong> {{ $certificate->revoked_reason }}
+            <div class="sc-result-grid">
+                @if (! empty($preview))
+                    <div class="sc-preview-pane">
+                        <div class="sc-cert-frame-wrap" data-open-cert-zoom title="Klik untuk memperbesar preview sertifikat">
+                            @include('spinotek-certificates::partials.certificate-sheet', [
+                                'preview' => $preview,
+                                'revoked' => $certificate->isRevoked(),
+                            ])
+                        </div>
+                        <div class="sc-preview-actions">
+                            <span class="sc-preview-caption">
+                                <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                                <span>Preview Dokumen Sertifikat</span>
+                            </span>
+                            <button type="button" class="sc-zoom-btn" data-open-cert-zoom>
+                                <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                                <span>Perbesar Preview</span>
+                            </button>
+                        </div>
                     </div>
                 @endif
+
+                <div class="sc-details-pane">
+                    <div class="sc-recipient-box">
+                        <div class="sc-label">Diberikan Kepada</div>
+                        <div class="sc-recipient-name">{{ $certificate->participant_name }}</div>
+                        <div class="sc-activity">{{ $certificate->activity_title }}</div>
+                    </div>
+
+                    <div class="sc-meta-list">
+                        <div class="sc-meta-row">
+                            <span class="sc-meta-icon" aria-hidden="true"><i class="fa-solid fa-hashtag"></i></span>
+                            <div>
+                                <div class="sc-label">Nomor Sertifikat</div>
+                                <div class="sc-meta-val"><code>{{ $certificate->certificate_number }}</code></div>
+                            </div>
+                        </div>
+
+                        <div class="sc-meta-row">
+                            <span class="sc-meta-icon" aria-hidden="true"><i class="fa-solid fa-building"></i></span>
+                            <div>
+                                <div class="sc-label">Penerbit</div>
+                                <div class="sc-meta-val">{{ $certificate->issuer }}</div>
+                            </div>
+                        </div>
+
+                        <div class="sc-meta-row">
+                            <span class="sc-meta-icon" aria-hidden="true"><i class="fa-regular fa-calendar-check"></i></span>
+                            <div>
+                                <div class="sc-label">Tanggal Terbit</div>
+                                <div class="sc-meta-val">{{ $certificate->issued_date?->format('d M Y') ?? $certificate->issued_date }}</div>
+                            </div>
+                        </div>
+
+                        @foreach ($publicVariableLabels as $key => $label)
+                            @if (! empty($certificate->variables[$key]))
+                                <div class="sc-meta-row">
+                                    <span class="sc-meta-icon" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
+                                    <div>
+                                        <div class="sc-label">{{ $label }}</div>
+                                        <div class="sc-meta-val">{{ $certificate->variables[$key] }}</div>
+                                    </div>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+
+                    @if ($certificate->isRevoked() && $certificate->revoked_reason)
+                        <div class="sc-revoke-note">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                            <strong>Alasan Pencabutan:</strong> {{ $certificate->revoked_reason }}
+                        </div>
+                    @endif
+                </div>
             </div>
         </section>
+
+        @if (! empty($preview))
+            <dialog id="preview-cert-modal" class="sc-zoom-modal" aria-labelledby="zoom-modal-title">
+                <div class="sc-zoom-head">
+                    <h2 id="zoom-modal-title">{{ $certificate->participant_name }} — {{ $certificate->certificate_number }}</h2>
+                    <button type="button" class="sc-zoom-close" data-close-cert-zoom aria-label="Tutup">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="sc-zoom-body">
+                    @include('spinotek-certificates::partials.certificate-sheet', [
+                        'preview' => $preview,
+                        'revoked' => $certificate->isRevoked(),
+                    ])
+                </div>
+            </dialog>
+        @endif
     @elseif ($searched)
         <section class="not-found">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
             <div>
-                Sertifikat dengan nomor/kode <strong>{{ $query }}</strong> tidak ditemukan. Periksa kembali nomor yang tertera pada dokumen Anda.
+                Sertifikat dengan nomor <strong>{{ $query }}</strong> tidak ditemukan. Periksa kembali nomor yang tertera pada dokumen Anda.
             </div>
         </section>
     @else
         <section class="sc-guide-grid" aria-label="Cara verifikasi">
             <article class="sc-card sc-guide-card">
-                <span class="sc-guide-num">1</span>
-                <div class="sc-guide-title">Masukkan Nomor Sertifikat</div>
-                <div class="sc-guide-desc">Ketik nomor resmi yang tercetak pada dokumen sertifikat atau kode UUID uniknya.</div>
+                <span class="sc-guide-icon blue" aria-hidden="true"><i class="fa-solid fa-keyboard"></i></span>
+                <div>
+                    <div class="sc-guide-title">Masukkan Nomor Sertifikat</div>
+                    <div class="sc-guide-desc">Ketik nomor resmi yang tercetak pada dokumen sertifikat lalu klik Cek Sertifikat.</div>
+                </div>
             </article>
             <article class="sc-card sc-guide-card">
-                <span class="sc-guide-num">2</span>
-                <div class="sc-guide-title">Atau Pindai QR Code</div>
-                <div class="sc-guide-desc">Arahkan kamera ponsel ke QR Code pada sertifikat untuk membuka halaman validasi secara otomatis.</div>
+                <span class="sc-guide-icon indigo" aria-hidden="true"><i class="fa-solid fa-qrcode"></i></span>
+                <div>
+                    <div class="sc-guide-title">Pindai QR Code</div>
+                    <div class="sc-guide-desc">Arahkan kamera ponsel ke QR Code pada sertifikat untuk langsung membuka hasil validasi.</div>
+                </div>
             </article>
             <article class="sc-card sc-guide-card">
-                <span class="sc-guide-num">3</span>
-                <div class="sc-guide-title">Cocokkan Data Penerima</div>
-                <div class="sc-guide-desc">Pastikan nama peserta, judul program, tanggal terbit, dan status sertifikat sesuai dengan dokumen fisik/PDF.</div>
+                <span class="sc-guide-icon green" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
+                <div>
+                    <div class="sc-guide-title">Cocokkan Preview &amp; Data</div>
+                    <div class="sc-guide-desc">Bandingkan preview sertifikat beserta nama penerima, program, dan tanggal terbitnya.</div>
+                </div>
             </article>
         </section>
     @endif
@@ -392,5 +663,35 @@
         Verifikasi sertifikat digital resmi &copy; {{ date('Y') }} {{ $clientName }}
     </footer>
 </main>
+
+<script>
+(() => {
+    const form = document.querySelector('[data-verify-form]');
+    form?.addEventListener('submit', () => {
+        const btn = form.querySelector('button[type="submit"]');
+        if (!btn || btn.disabled) return;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Memeriksa...</span>';
+    });
+
+    const zoomModal = document.getElementById('preview-cert-modal');
+    document.querySelectorAll('[data-open-cert-zoom]').forEach((el) => {
+        el.addEventListener('click', () => {
+            if (!zoomModal) return;
+            if (typeof zoomModal.showModal === 'function') {
+                zoomModal.showModal();
+            } else {
+                zoomModal.setAttribute('open', '');
+            }
+        });
+    });
+    document.querySelectorAll('[data-close-cert-zoom]').forEach((btn) => {
+        btn.addEventListener('click', () => zoomModal?.close?.());
+    });
+    zoomModal?.addEventListener('click', (e) => {
+        if (e.target === zoomModal) zoomModal.close?.();
+    });
+})();
+</script>
 </body>
 </html>

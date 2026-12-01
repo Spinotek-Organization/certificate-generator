@@ -179,20 +179,42 @@ final class CertificateTest extends TestCase
         $this->get('/certificates/verify')
             ->assertOk()
             ->assertSeeText('Akademi Klien')
+            ->assertSeeText('Kembali')
+            ->assertDontSeeText('Kembali ke ')
+            ->assertDontSee('sc-topbar', false)
+            ->assertDontSee('sc-client-logo', false)
+            ->assertDontSee('sc-client-monogram', false)
+            ->assertDontSeeText('Kode Verifikasi')
             ->assertDontSeeText('Spinotek');
 
         $this->get('/certificates/verify?q='.urlencode($certificate->certificate_number))
             ->assertOk()
             ->assertSeeText('Rani & Putri')
-            ->assertSeeText($certificate->certificate_number);
+            ->assertSeeText($certificate->certificate_number)
+            ->assertSee('sc-cert-sheet', false)
+            ->assertSee('preview-cert-modal', false)
+            ->assertSeeText('Perbesar Preview')
+            ->assertDontSee($certificate->code, false)
+            ->assertDontSeeText('Kode Verifikasi');
 
         $this->get('/certificates/verify?q='.urlencode($certificate->code))
             ->assertOk()
-            ->assertSeeText('Rani & Putri');
+            ->assertSeeText('Rani & Putri')
+            ->assertSeeText($certificate->certificate_number)
+            ->assertSee('sc-cert-sheet', false)
+            ->assertDontSee($certificate->code, false);
+
+        $this->get('/certificates/verify/'.$certificate->code)
+            ->assertOk()
+            ->assertSeeText('Rani & Putri')
+            ->assertSeeText($certificate->certificate_number)
+            ->assertSee('sc-cert-sheet', false)
+            ->assertDontSee($certificate->code, false);
 
         $this->get('/certificates/verify?q=NOT-FOUND-999')
             ->assertOk()
-            ->assertDontSeeText('Rani & Putri');
+            ->assertDontSeeText('Rani & Putri')
+            ->assertDontSee('<div class="sc-cert-sheet"', false);
 
         $this->get('/certificates/verify/'.Str::uuid())->assertNotFound();
     }
