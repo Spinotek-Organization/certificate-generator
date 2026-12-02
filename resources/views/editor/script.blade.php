@@ -26,6 +26,7 @@
     const paletteDot = find('.sc-palette-dot');
     const tabs = [...root.querySelectorAll('.sc-tabs [role=tab]')];
     const contrastNote = find('[data-contrast-note]');
+    const fitHint = find('[data-fit-hint]');
     const status = find('.sc-status');
     const dialog = find('dialog');
     const work = find('.sc-work');
@@ -39,6 +40,7 @@
     const fonts = {sans: '"DejaVu Sans", system-ui, sans-serif', serif: '"DejaVu Serif", Georgia, serif', mono: '"DejaVu Sans Mono", monospace'};
     const hexPattern = /^#[a-f0-9]{6}$/i;
     const buttons = new Map();
+    const fittedSizes = new WeakMap();
     let selected = layout.elements[0];
     let drag = null;
     let previewUrl = null;
@@ -457,8 +459,44 @@
             fontFamily: fonts[el.font] ?? fonts.sans,
             color: isHex(el.color) ? el.color : theme.text,
             textAlign: el.align ?? 'left',
-            fontSize: (el.font_size * 25.4 / 72 / pageW * 100) + 'cqw'
         });
+
+        const targetPt = clamp(Number(el.font_size) || 12, 1, 200);
+        const setFontPt = pt => {
+            button.style.fontSize = (pt * 25.4 / 72 / pageW * 100) + 'cqw';
+        };
+        setFontPt(targetPt);
+
+        fittedSizes.delete(el);
+        if (button.clientWidth > 0 && button.clientHeight > 0 && content.textContent.trim() !== '') {
+            const boxFits = () => content.scrollHeight <= button.clientHeight + 0.5
+                && content.scrollWidth <= button.clientWidth + 0.5;
+            if (!boxFits()) {
+                let low = 1;
+                let high = targetPt;
+                for (let i = 0; i < 14; i++) {
+                    const mid = (low + high) / 2;
+                    setFontPt(mid);
+                    if (boxFits()) low = mid;
+                    else high = mid;
+                }
+                const fittedPt = Math.max(1, Math.floor(low * 10) / 10);
+                setFontPt(fittedPt);
+                fittedSizes.set(el, fittedPt);
+            }
+        }
+    }
+
+    function syncFitHint() {
+        if (!fitHint) return;
+        const fittedPt = selected ? fittedSizes.get(selected) : null;
+        const isText = selected && selected.type !== 'qr' && selected.type !== 'image';
+        if (isText && fittedPt && fittedPt < Number(selected.font_size) - 0.4) {
+            fitHint.textContent = `Teks otomatis disesuaikan ke ${fittedPt} pt agar muat di kotak ${selected.width} × ${selected.height} mm.`;
+            fitHint.hidden = false;
+        } else {
+            fitHint.hidden = true;
+        }
     }
 
     function inspect() {
@@ -486,6 +524,7 @@
                 elementHexInput.removeAttribute('aria-invalid');
             }
         }
+        syncFitHint();
     }
 
     function appendHandles(button, isQr) {
@@ -761,6 +800,7 @@
                 }
             }
             paint(selected);
+            syncFitHint();
             updateContrastNotice(resolveTheme());
             selection.selectedOptions[0].text = captions(selected);
             changed();

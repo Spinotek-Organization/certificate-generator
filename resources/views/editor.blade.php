@@ -189,6 +189,7 @@
                             </div>
                         </div>
                     </div>
+                    <p class="sc-fit-hint" data-fit-hint hidden></p>
                     <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:space-between;">
                         <button type="button" data-action="delete" class="sc-delete"><i class="fa-regular fa-trash-can"></i> Hapus elemen</button>
                         <button type="button" data-action="clear-elements" class="sc-delete" title="Hapus semua teks/gambar dan sisakan QR Code"><i class="fa-solid fa-broom"></i> Bersihkan</button>

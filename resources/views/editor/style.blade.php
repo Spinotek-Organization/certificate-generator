@@ -443,6 +443,7 @@ body:has(> .sc-editor) { margin: 0; background: #f6f7fb; }
 .sc-editor input[data-theme-hex], .sc-editor input[data-key-hex] { font-family: ui-monospace, monospace; font-size: .76rem; text-transform: lowercase; padding-inline: .45rem; }
 .sc-editor input[aria-invalid=true] { border-color: var(--danger); background: #fef2f2; }
 .sc-editor .sc-contrast-note { font-size: .77rem; color: var(--danger); padding: .45rem .6rem; border: 1px solid #fecaca; border-radius: .45rem; background: #fef2f2; }
+.sc-editor .sc-fit-hint { font-size: .74rem; color: #92400e; padding: .4rem .55rem; border: 1px solid #fde68a; border-radius: .45rem; background: #fffbeb; line-height: 1.4; }
 .sc-editor :is(select, textarea, input:not([type=checkbox]):not([type=color])) {
     width: 100%;
     min-width: 0;

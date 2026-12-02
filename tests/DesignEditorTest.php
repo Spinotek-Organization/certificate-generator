@@ -135,6 +135,7 @@ final class DesignEditorTest extends TestCase
             ->assertSee('fa-spinner fa-spin', false)
             ->assertSee('data-active-bg-box', false)
             ->assertSee('data-active-bg-img', false)
+            ->assertSee('data-fit-hint', false)
             ->assertDontSee('<span class="sc-brand">Spinotek</span>', false);
         $design = $editor->viewData('design');
         $layout = $editor->viewData('layout');
