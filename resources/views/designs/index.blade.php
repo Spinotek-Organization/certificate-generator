@@ -502,6 +502,30 @@
         .sc-btn-primary:hover:not(:disabled) { background: var(--cg-primary-hover); border-color: var(--cg-primary-hover); color: #ffffff; }
         .sc-btn-danger { color: #dc2626; border-color: #fecaca; }
         .sc-btn-danger:hover:not(:disabled) { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
+        .sc-btn-danger-solid {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.22);
+        }
+        .sc-btn-danger-solid:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; color: #ffffff; }
+        dialog.sc-confirm-modal { width: min(92vw, 27rem); }
+        .sc-confirm-body { display: flex; align-items: flex-start; gap: 0.95rem; padding: 1.35rem 1.4rem; }
+        .sc-confirm-icon {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 999px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+        .sc-confirm-copy h3 { margin: 0 0 0.3rem; font-size: 1.02rem; font-weight: 700; color: var(--cg-text); }
+        .sc-confirm-copy p { margin: 0; font-size: 0.88rem; color: #475569; line-height: 1.5; }
 
         /* Modal Dialog */
         dialog.sc-modal {
@@ -797,7 +821,12 @@
                                 </form>
                             @endunless
                             @if ($designs->count() > 1)
-                                <form method="POST" action="{{ route('spinotek.design.destroy', $design) }}" data-loading-form data-confirm="Hapus template ini?" data-loading-text="Menghapus...">
+                                <form method="POST" action="{{ route('spinotek.design.destroy', $design) }}"
+                                      data-loading-form
+                                      data-confirm="Hapus template &quot;{{ $design->name }}&quot;?"
+                                      data-confirm-desc="Template yang dihapus tidak dapat dikembalikan, namun sertifikat yang sudah terbit tetap tersimpan."
+                                      data-confirm-btn="Ya, Hapus"
+                                      data-loading-text="Menghapus...">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="sc-btn sc-btn-danger">
@@ -882,6 +911,20 @@
     </form>
 </dialog>
 
+<dialog id="confirm-action-modal" class="sc-modal sc-confirm-modal" aria-labelledby="confirm-modal-title">
+    <div class="sc-confirm-body">
+        <span class="sc-confirm-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div class="sc-confirm-copy">
+            <h3 id="confirm-modal-title" data-confirm-title>Konfirmasi Aksi</h3>
+            <p data-confirm-message>Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+        </div>
+    </div>
+    <div class="sc-modal-foot">
+        <button type="button" class="sc-btn" data-confirm-cancel>Batal</button>
+        <button type="button" class="sc-btn sc-btn-danger-solid" data-confirm-accept>Ya, Lanjutkan</button>
+    </div>
+</dialog>
+
 <script>
 (() => {
     const filterButtons = [...document.querySelectorAll('[data-filter-cat]')];
@@ -937,11 +980,57 @@
         if (e.target === dialog) dialog.close?.();
     });
 
+    const confirmDialog = document.getElementById('confirm-action-modal');
+    const confirmTitle = confirmDialog?.querySelector('[data-confirm-title]');
+    const confirmMessage = confirmDialog?.querySelector('[data-confirm-message]');
+    const confirmAcceptBtn = confirmDialog?.querySelector('[data-confirm-accept]');
+    let pendingConfirmForm = null;
+
+    const closeConfirmDialog = () => {
+        pendingConfirmForm = null;
+        if (confirmAcceptBtn) confirmAcceptBtn.disabled = false;
+        confirmDialog?.close?.();
+    };
+
+    document.querySelectorAll('[data-confirm-cancel]').forEach((btn) => {
+        btn.addEventListener('click', closeConfirmDialog);
+    });
+    confirmDialog?.addEventListener('click', (e) => {
+        if (e.target === confirmDialog) closeConfirmDialog();
+    });
+    confirmAcceptBtn?.addEventListener('click', () => {
+        const targetForm = pendingConfirmForm;
+        if (!targetForm) return;
+        const loadText = targetForm.dataset.loadingText || 'Memproses...';
+        confirmAcceptBtn.disabled = true;
+        confirmAcceptBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>${loadText}</span>`;
+        targetForm.dataset.confirmed = '1';
+        pendingConfirmForm = null;
+        if (typeof targetForm.requestSubmit === 'function') {
+            targetForm.requestSubmit();
+        } else {
+            targetForm.submit();
+        }
+    });
+
     document.querySelectorAll('[data-loading-form]').forEach((form) => {
         form.addEventListener('submit', (e) => {
             const confirmMsg = form.dataset.confirm;
-            if (confirmMsg && !window.confirm(confirmMsg)) {
+            if (confirmMsg && form.dataset.confirmed !== '1') {
                 e.preventDefault();
+                if (!confirmDialog) return;
+                pendingConfirmForm = form;
+                if (confirmTitle) confirmTitle.textContent = confirmMsg;
+                if (confirmMessage) confirmMessage.textContent = form.dataset.confirmDesc || 'Tindakan ini tidak dapat dibatalkan.';
+                if (confirmAcceptBtn) {
+                    confirmAcceptBtn.disabled = false;
+                    confirmAcceptBtn.innerHTML = `<span>${form.dataset.confirmBtn || 'Ya, Lanjutkan'}</span>`;
+                }
+                if (typeof confirmDialog.showModal === 'function') {
+                    confirmDialog.showModal();
+                } else {
+                    confirmDialog.setAttribute('open', '');
+                }
                 return;
             }
             const submitBtn = form.querySelector('button[type="submit"]');

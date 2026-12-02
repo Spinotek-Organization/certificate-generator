@@ -80,7 +80,9 @@ final class DesignEditorTest extends TestCase
                 ->assertSee('sc-preview-stage')
                 ->assertDontSee('max-width: 84rem', false)
                 ->assertSee('sc-tpl-actions-primary', false)
-                ->assertSee('sc-tpl-actions-row', false);
+                ->assertSee('sc-tpl-actions-row', false)
+                ->assertSee('confirm-action-modal', false)
+                ->assertDontSee('window.confirm', false);
             $this->assertSame(1, CertificateDesignRecord::query()->count());
 
             // Delete blocked when only 1 template exists.
