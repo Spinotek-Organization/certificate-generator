@@ -77,7 +77,10 @@ final class DesignEditorTest extends TestCase
                 ->assertDontSee('🗂')
                 ->assertDontSee('🎓')
                 ->assertSee('create-template-modal')
-                ->assertSee('sc-preview-stage');
+                ->assertSee('sc-preview-stage')
+                ->assertDontSee('max-width: 84rem', false)
+                ->assertSee('sc-tpl-actions-primary', false)
+                ->assertSee('sc-tpl-actions-row', false);
             $this->assertSame(1, CertificateDesignRecord::query()->count());
 
             // Delete blocked when only 1 template exists.
@@ -130,6 +133,8 @@ final class DesignEditorTest extends TestCase
             ->assertSeeText('Certificate Generator')
             ->assertSee('font-awesome', false)
             ->assertSee('fa-spinner fa-spin', false)
+            ->assertSee('data-active-bg-box', false)
+            ->assertSee('data-active-bg-img', false)
             ->assertDontSee('<span class="sc-brand">Spinotek</span>', false);
         $design = $editor->viewData('design');
         $layout = $editor->viewData('layout');

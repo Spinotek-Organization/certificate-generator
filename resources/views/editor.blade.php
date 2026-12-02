@@ -198,7 +198,23 @@
                 <section id="sc-theme" class="sc-theme-panel" role="tabpanel" aria-labelledby="sc-design-tab" hidden>
                     <h2>Gambar dasar sertifikat</h2>
                     <div class="sc-paper-options">
+                        <div class="sc-active-bg-card" data-active-bg-box>
+                            <div class="sc-active-bg-thumb">
+                                <img data-active-bg-img alt="Gambar dasar sertifikat aktif" hidden>
+                                <div class="sc-active-bg-empty" data-active-bg-empty>
+                                    <i class="fa-regular fa-file" aria-hidden="true"></i>
+                                    <span>Kanvas Polos</span>
+                                </div>
+                            </div>
+                            <div class="sc-active-bg-info">
+                                <div class="sc-active-bg-title" data-active-bg-label>Tanpa gambar dasar</div>
+                                <div class="sc-active-bg-meta" data-active-bg-meta>{{ $layout['page']['width'] }} × {{ $layout['page']['height'] }} mm</div>
+                                <button type="button" data-action="clear-bg" class="sc-delete sc-btn-compact" hidden><i class="fa-regular fa-trash-can"></i> Hapus gambar</button>
+                            </div>
+                        </div>
+                        <label class="sc-upload-field">Upload Latar JPG / PNG <small>(maks. 5 MB, kualitas asli)</small><input type="file" accept="image/jpeg,image/png" data-upload-file></label>
                         @if (! empty($backgroundPresets))
+                            <div class="sc-sub-label">Atau pilih preset bawaan</div>
                             <div class="sc-preset-grid" role="group" aria-label="Galeri gambar dasar preset">
                                 @foreach ($backgroundPresets as $preset)
                                     <button type="button" class="sc-preset-card" data-preset-bg="{{ $preset['key'] }}" title="{{ $preset['label'] }}">
@@ -208,8 +224,6 @@
                                 @endforeach
                             </div>
                         @endif
-                        <label class="sc-upload-field">Upload Latar JPG / PNG <small>(maks. 5 MB, kualitas asli)</small><input type="file" accept="image/jpeg,image/png" data-upload-file></label>
-                        <button type="button" data-action="clear-bg" hidden><i class="fa-regular fa-trash-can"></i> Hapus gambar dasar</button>
                         <label>Orientasi / Ukuran Kanvas
                             <select data-orientation>
                                 <option value="landscape">A4 Landscape (297 × 210 mm)</option>

@@ -392,6 +392,114 @@ final class CertificateTest extends TestCase
         }
     }
 
+    public function test_all_elements_render_in_pdf_and_editor_templates_ui_has_expected_controls(): void
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAADklEQVR4nGP8z4APMOGVAAAI/gL+F2F6WwAAAABJRU5ErkJggg==');
+        $imgUri = 'data:image/png;base64,'.base64_encode($png);
+
+        $layout = CertificateDesign::blankLayout(297, 210, $imgUri);
+        $layout['custom_variables'] = [['key' => 'predicate', 'label' => 'Predikat', 'sample' => 'Cum Laude']];
+        $layout['elements'][] = [
+            'id' => 'heading-text',
+            'type' => 'text',
+            'text' => 'SERTIFIKAT RESMI',
+            'x' => 40,
+            'y' => 25,
+            'width' => 200,
+            'height' => 15,
+            'font_size' => 20,
+            'font' => 'sans',
+            'align' => 'center',
+            'color' => '#14233c',
+        ];
+        $layout['elements'][] = [
+            'id' => 'el-name',
+            'type' => 'variable',
+            'field' => 'participant_name',
+            'x' => 30,
+            'y' => 70,
+            'width' => 220,
+            'height' => 15,
+            'font_size' => 28,
+            'font' => 'serif',
+            'align' => 'center',
+            'color' => '#14233c',
+        ];
+        $layout['elements'][] = [
+            'id' => 'el-date',
+            'type' => 'variable',
+            'field' => 'issued_date',
+            'x' => 30,
+            'y' => 150,
+            'width' => 50,
+            'height' => 5,
+            'font_size' => 14,
+            'font' => 'sans',
+            'align' => 'left',
+            'color' => '#14233c',
+        ];
+        $layout['elements'][] = [
+            'id' => 'el-custom',
+            'type' => 'variable',
+            'field' => 'predicate',
+            'x' => 95,
+            'y' => 150,
+            'width' => 80,
+            'height' => 12,
+            'font_size' => 12,
+            'font' => 'sans',
+            'align' => 'left',
+            'color' => '#8a6827',
+        ];
+        $layout['elements'][] = [
+            'id' => 'el-logo',
+            'type' => 'image',
+            'label' => 'Logo',
+            'image' => $imgUri,
+            'x' => 20,
+            'y' => 20,
+            'width' => 25,
+            'height' => 18,
+        ];
+
+        $design = CertificateDesign::createTemplate([
+            'name' => 'Custom Blank Template',
+            'category' => 'event',
+            'layout' => $layout,
+        ]);
+
+        $certificate = app(CertificateGenerator::class)->issue([
+            ...self::DATA,
+            'category' => 'event',
+            'design' => $design,
+            'variables' => ['predicate' => 'Sangat Baik'],
+        ]);
+
+        $pdf = $certificate->renderPdf();
+        $this->assertStringStartsWith('%PDF-1.', $pdf);
+
+        preg_match_all("/stream\r?\n(.*?)\r?\nendstream/s", $pdf, $streams);
+        $decodedText = '';
+        foreach ($streams[1] as $stream) {
+            $inflated = @gzuncompress($stream);
+            if ($inflated !== false) {
+                $decodedText .= "\n".$inflated;
+            }
+        }
+        $normalizedStream = preg_replace('/[^A-Za-z0-9&-]/', '', $decodedText) ?? '';
+        $this->assertStringContainsString('Rani', $normalizedStream);
+        $this->assertStringContainsString('2026-11-18', $normalizedStream);
+        $this->assertStringContainsString('SERTIFIKATRESMI', $normalizedStream);
+        $this->assertStringContainsString('SangatBaik', $normalizedStream);
+
+        $this->get('/certificates/verify?q='.urlencode($certificate->certificate_number))
+            ->assertOk()
+            ->assertSeeText('Rani & Putri')
+            ->assertSeeText('2026-11-18')
+            ->assertSeeText('SERTIFIKAT RESMI')
+            ->assertSeeText('Sangat Baik');
+    }
+
     private function normalizePdf(string $pdf): string
     {
         return preg_replace(

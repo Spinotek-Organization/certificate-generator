@@ -136,9 +136,8 @@
             display: grid;
             align-content: start;
             gap: 1rem;
-            max-width: 84rem;
             width: 100%;
-            margin: 0 auto;
+            min-width: 0;
         }
 
         /* Compact Vibrant Hero Banner */
@@ -446,12 +445,32 @@
             font-size: 0.8rem;
         }
         .sc-tpl-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.45rem;
+            display: grid;
+            gap: 0.5rem;
             padding: 0.95rem 1.25rem;
             border-top: 1px solid #f1f5f9;
             background: #fafbfd;
+        }
+        .sc-tpl-actions-primary {
+            width: 100%;
+            white-space: nowrap;
+        }
+        .sc-tpl-actions-row {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+        .sc-tpl-actions-row form {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+        }
+        .sc-tpl-actions-row .sc-btn {
+            width: 100%;
+            white-space: nowrap;
+            padding: 0.46rem 0.65rem;
+            font-size: 0.8125rem;
         }
 
         /* Buttons */
@@ -756,36 +775,38 @@
                     </div>
 
                     <div class="sc-tpl-actions">
-                        <a href="{{ route('spinotek.design.edit', $design) }}" class="sc-btn sc-btn-primary" style="flex:1;">
+                        <a href="{{ route('spinotek.design.edit', $design) }}" class="sc-btn sc-btn-primary sc-tpl-actions-primary">
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>Buka Editor</span>
                         </a>
-                        <form method="POST" action="{{ route('spinotek.design.duplicate', $design) }}" data-loading-form data-loading-text="Menduplikasi...">
-                            @csrf
-                            <button type="submit" class="sc-btn">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>Duplikat</span>
-                            </button>
-                        </form>
-                        @unless ($design->is_default)
-                            <form method="POST" action="{{ route('spinotek.design.default', $design) }}" data-loading-form data-loading-text="Menyimpan...">
+                        <div class="sc-tpl-actions-row">
+                            <form method="POST" action="{{ route('spinotek.design.duplicate', $design) }}" data-loading-form data-loading-text="Menduplikasi...">
                                 @csrf
                                 <button type="submit" class="sc-btn">
-                                    <i class="fa-regular fa-star"></i>
-                                    <span>Set Default</span>
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Duplikat</span>
                                 </button>
                             </form>
-                        @endunless
-                        @if ($designs->count() > 1)
-                            <form method="POST" action="{{ route('spinotek.design.destroy', $design) }}" data-loading-form data-confirm="Hapus template ini?" data-loading-text="Menghapus...">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="sc-btn sc-btn-danger">
-                                    <i class="fa-regular fa-trash-can"></i>
-                                    <span>Hapus</span>
-                                </button>
-                            </form>
-                        @endif
+                            @unless ($design->is_default)
+                                <form method="POST" action="{{ route('spinotek.design.default', $design) }}" data-loading-form data-loading-text="Menyimpan...">
+                                    @csrf
+                                    <button type="submit" class="sc-btn">
+                                        <i class="fa-regular fa-star"></i>
+                                        <span>Set Default</span>
+                                    </button>
+                                </form>
+                            @endunless
+                            @if ($designs->count() > 1)
+                                <form method="POST" action="{{ route('spinotek.design.destroy', $design) }}" data-loading-form data-confirm="Hapus template ini?" data-loading-text="Menghapus...">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="sc-btn sc-btn-danger">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                        <span>Hapus</span>
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
                     </div>
                 </article>
             @endforeach

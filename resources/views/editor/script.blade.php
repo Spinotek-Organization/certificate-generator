@@ -384,16 +384,42 @@
         const theme = resolveTheme();
         const showFrame = layout.frame ?? true;
         const image = find('.sc-bg');
+        const activeBgImg = find('[data-active-bg-img]');
+        const activeBgEmpty = find('[data-active-bg-empty]');
+        const activeBgLabel = find('[data-active-bg-label]');
+        const activeBgMeta = find('[data-active-bg-meta]');
+        const clearBgBtn = find('[data-action=clear-bg]');
+
         sheet.style.background = theme.background;
         if (layout.background) image.src = layout.background;
         else image.removeAttribute('src');
         image.hidden = !layout.background;
-        find('[data-action=clear-bg]').hidden = !layout.background;
+        if (clearBgBtn) clearBgBtn.hidden = !layout.background;
         find('[data-frame]').checked = showFrame;
+
+        let matchedPreset = null;
         for (const btn of presetButtons) {
             const preset = backgroundPresets.find(p => p.key === btn.dataset.presetBg);
-            btn.setAttribute('aria-pressed', String(Boolean(preset && layout.background === preset.uri)));
+            const isMatch = Boolean(preset && preset.uri && layout.background === preset.uri);
+            if (isMatch) matchedPreset = preset;
+            btn.setAttribute('aria-pressed', String(isMatch));
         }
+
+        if (activeBgImg && activeBgEmpty && activeBgLabel && activeBgMeta) {
+            if (layout.background) {
+                activeBgImg.src = layout.background;
+                activeBgImg.hidden = false;
+                activeBgEmpty.hidden = true;
+                activeBgLabel.textContent = matchedPreset ? `Preset: ${matchedPreset.label}` : 'Gambar kustom aktif';
+            } else {
+                activeBgImg.removeAttribute('src');
+                activeBgImg.hidden = true;
+                activeBgEmpty.hidden = false;
+                activeBgLabel.textContent = 'Tanpa gambar dasar';
+            }
+            activeBgMeta.textContent = `${pageW} × ${pageH} mm`;
+        }
+
         renderFrame(theme, showFrame);
         syncThemeControls(theme);
         updateContrastNotice(theme);
@@ -813,7 +839,12 @@
         appendElement({
             type: type === 'text' ? 'text' : 'variable',
             ...(type === 'text' ? {text: 'Teks baru'} : {field: type}),
-            width: Math.min(95, pageW), height: 15, font_size: 14, color: resolveTheme().text,
+            width: Math.min(95, pageW),
+            height: 15,
+            font_size: 14,
+            font: 'sans',
+            align: 'left',
+            color: resolveTheme().text,
         });
         find(type === 'text' ? '[data-key=text]' : '[data-key=field]').focus();
     };

@@ -157,9 +157,13 @@ class CertificatePdf
 
     public function fitText(FontMetrics $metrics, string $family, string $value, float $size, float $width, float $height): float
     {
-        if ($value === '') {
+        if (trim($value) === '') {
             return $size;
         }
+
+        // Leave a 3% safety headroom so Dompdf line wrapping/rounding never clips single-line text boxes.
+        $safeWidth = max(1.0, $width * 0.97);
+        $safeHeight = max(1.0, $height * 0.97);
 
         $font = $metrics->getFont($family, 'normal');
         $lineHeight = $metrics->getFontHeight($font, 1) * 1.15;
@@ -170,16 +174,16 @@ class CertificatePdf
             $paragraphs[] = array_map(fn ($word) => $metrics->getTextWidth($word, $font, 1), $words);
         }
 
-        $fits = static function (float $points) use ($paragraphs, $space, $lineHeight, $width, $height): bool {
+        $fits = static function (float $points) use ($paragraphs, $space, $lineHeight, $safeWidth, $safeHeight): bool {
             $lines = count($paragraphs);
             foreach ($paragraphs as $words) {
                 $used = 0.0;
                 foreach ($words as $word) {
-                    if ($word * $points > $width) {
+                    if ($word * $points > $safeWidth) {
                         return false;
                     }
                     $next = $used > 0 ? $used + $space + $word : $word;
-                    if ($next * $points > $width) {
+                    if ($next * $points > $safeWidth) {
                         $lines++;
                         $next = $word;
                     }
@@ -187,7 +191,7 @@ class CertificatePdf
                 }
             }
 
-            return $lines * $lineHeight * $points <= $height;
+            return $lines * $lineHeight * $points <= $safeHeight;
         };
 
         if ($fits($size)) {

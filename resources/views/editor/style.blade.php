@@ -482,6 +482,17 @@ body:has(> .sc-editor) { margin: 0; background: #f6f7fb; }
 .sc-editor .sc-cv-item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .42rem .6rem; border: 1px solid var(--border); border-radius: .45rem; background: #f8fafc; font-size: .78rem; }
 .sc-editor .sc-cv-item button { min-height: 1.65rem; padding: .15rem .45rem; font-size: .73rem; border-color: #f3d0ce; color: var(--danger); }
 .sc-editor .sc-cv-item button:hover:not(:disabled) { background: #fef2f2; border-color: var(--danger); }
+.sc-editor .sc-active-bg-card { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .65rem; align-items: center; padding: .5rem; border: 1px solid var(--border); border-radius: .55rem; background: #f8fafc; }
+.sc-editor .sc-active-bg-thumb { width: 100%; aspect-ratio: 16 / 10; border-radius: .35rem; overflow: hidden; border: 1px solid #e2e8f0; background: #ffffff; display: grid; place-items: center; }
+.sc-editor .sc-active-bg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-editor .sc-active-bg-thumb img[hidden], .sc-editor .sc-active-bg-empty[hidden] { display: none; }
+.sc-editor .sc-active-bg-empty { display: grid; justify-items: center; gap: .18rem; color: var(--muted); font-size: .64rem; font-weight: 600; text-align: center; padding: .2rem; }
+.sc-editor .sc-active-bg-empty i { font-size: .95rem; opacity: .7; }
+.sc-editor .sc-active-bg-info { display: grid; gap: .22rem; min-width: 0; align-content: center; }
+.sc-editor .sc-active-bg-title { font-size: .78rem; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-editor .sc-active-bg-meta { font-size: .7rem; color: var(--muted); }
+.sc-editor .sc-btn-compact { min-height: 1.7rem; padding: .18rem .5rem; font-size: .72rem; margin-top: .12rem; }
+.sc-editor .sc-sub-label { font-size: .74rem; font-weight: 600; color: var(--muted); margin-top: .15rem; }
 .sc-editor .sc-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
 .sc-editor .sc-preset-card { display: grid; gap: .26rem; padding: .3rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); text-align: left; min-height: 0; }
 .sc-editor .sc-preset-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: .3rem; display: block; }
